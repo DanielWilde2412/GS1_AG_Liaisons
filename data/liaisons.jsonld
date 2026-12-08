@@ -111,7 +111,7 @@
       "@type": "Organization",
       "groupType": "SMG",
       "name": "GSMP Global Product Master Data (GPMD)",
-      "alternateName": "Global Product Master Data (GPMD) SMG incl. GDM team",
+      "alternateName": "Global Product Master Data (GPMD) SMG",
       "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmpgmdsmg/",
       "subjectOf": [
         {
