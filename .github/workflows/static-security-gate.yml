@@ -11,9 +11,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Agreed exception for this tool only: ./oauth-token.php, the GitHub sign-in
+      # token exchange (holds no secret; reads it from a config file outside the
+      # site folder). Any other .php file, including one in a subfolder, still fails.
       - name: Block forbidden server-side, Apache/IIS override and secret files
         run: |
-          FORBIDDEN=$(find . -path './.git' -prune -o -type f \( \
+          FORBIDDEN=$(find . -path './.git' -prune -o -path './oauth-token.php' -prune -o -type f \( \
             -iname "*.php" -o -iname "*.phtml" -o -iname "*.cgi" -o -iname "*.pl" -o \
             -iname "*.asp" -o -iname "*.aspx" -o -iname "*.jsp" -o \
             -iname "*.sh" -o -iname "*.bat" -o -iname "*.ps1" -o -iname "*.exe" -o -iname "*.dll" -o \

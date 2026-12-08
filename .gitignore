@@ -1,5 +1,6 @@
 .env
 .env.*
+github-oauth-config*.php
 *secret*
 *.pem
 *.key

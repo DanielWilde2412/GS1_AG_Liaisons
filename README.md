@@ -2,7 +2,7 @@
 
 Lists the GS1 Architecture Group liaison for each GSMP work group. It will have a read-only viewer (`index.html`) and an editor for the AG co-chairs (`edit.html`). Both pages read one JSON-LD file, and every change to it is a Git commit.
 
-Status: phases 1 to 4 of the implementation plan are done (repository, data, validation, the viewer, offline use, and the editor). The editor works against a mock GitHub; real GitHub sign-in (phase 5) comes next.
+Status: phases 1 to 4 of the implementation plan are done (repository, data, validation, the viewer, offline use, and the editor). Phase 5 (real GitHub sign-in) has its code in place; it needs the GitHub App set up and a first real save tested.
 
 ## Offline use and installing
 
@@ -116,6 +116,46 @@ It also warns about a person who covers no group, or an active group with no lia
 
 `static-security-gate.yml` is the standard GS1 tool security gate.
 
-## Hosting note
+## GitHub sign-in
 
-The editor's GitHub sign-in (phase 5) uses a small `oauth-token.php` token exchange on a PHP-capable host, as the GS1 Glossary editor does. This is an agreed exception to the GS1 static-only tool rule. When phase 5 adds that file, the security gate must be changed to allow that one file.
+Co-chairs sign in through a GitHub App that can read and write this repository's contents and pull requests. GitHub hands the editor a one-time code, which the editor sends to `oauth-token.php` on the same server. That script adds the App's client secret and swaps the code for a user token that lasts 8 hours (renewed automatically). The token is kept only in the browser tab's `sessionStorage`; **Sign out** clears it. The secret never reaches the browser.
+
+`oauth-token.php` is the only server code, and an agreed exception to the GS1 static-only tool rule: it needs a PHP host (with the curl extension), as the GS1 Glossary editor does. The security gate allows exactly that file at the top of the repository and nothing else. The GS1 audit script still lists it as an error; that is expected.
+
+### The secret
+
+The script reads the App's Client ID and secret from a file **one folder above** the tool on the web server, so it is never inside the site folder or the repository:
+
+```php
+<?php
+// github-oauth-config.php (shared by all tools in the folder), or
+// github-oauth-config-GS1_AG_Liaisons.php (this tool only), one level above the tool folder.
+return [
+    'GITHUB_CLIENT_ID' => 'Iv23li...',
+    'GITHUB_CLIENT_SECRET' => '...',
+];
+```
+
+Never commit that file; `.gitignore` covers it.
+
+### Callback URLs
+
+GitHub only sends sign-ins back to addresses registered on the App, and they must match exactly. This tool needs:
+
+- `http://localhost:8080/edit.html` for local testing
+- the live editor address, for example `https://<host>/GS1_AG_Liaisons/edit.html`
+
+One App's Callback URL list is shared by every tool using it. When adding an address, add it in a new empty box and leave the others exactly as they are.
+
+### Testing sign-in locally
+
+Create `.env.local` in this folder (git-ignored; no quotes or spaces):
+
+```
+GITHUB_CLIENT_ID=Iv23li...
+GITHUB_CLIENT_SECRET=...
+```
+
+Run `node dev-server.mjs` and open http://localhost:8080/edit.html (exactly `localhost`, port 8080). The dev server answers `oauth-token.php` the same way the PHP script does (`dev/oauth-dev-handler.mjs`).
+
+To try saving without touching the live data, use a test branch: open http://localhost:8080/edit.html?branch=editor-test (the branch must exist on GitHub). The editor then reads, commits to and opens pull requests against that branch for this browser tab; the source line shows which branch is in use. `?branch=main` switches back. This only works on localhost.

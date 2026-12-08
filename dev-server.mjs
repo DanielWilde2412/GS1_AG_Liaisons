@@ -4,7 +4,11 @@
 // It also runs a pretend GitHub (dev/mock-github.js) under /mock-github/, so
 // the editor can be tried end to end without touching the real repository:
 // open http://localhost:8080/edit.html?mock
-// Phase 5 adds the real token endpoint here, as oauth-token.php does on the server.
+//
+// For real GitHub sign-in it answers /oauth-token.php the way the PHP script
+// does on the web server, using the GitHub App's Client ID and secret from
+// .env.local (see dev/oauth-dev-handler.mjs). Sign-in only works on
+// http://localhost:8080/edit.html, the address registered on the GitHub App.
 //
 // Usage: node dev-server.mjs [port]   (default 8080)
 
@@ -13,6 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createMockGitHub } from './dev/mock-github.js';
+import { createTokenHandler, loadEnv } from './dev/oauth-dev-handler.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.argv[2] || process.env.PORT || 8080);
@@ -31,7 +36,12 @@ const TYPES = {
   '.woff2': 'font/woff2',
 };
 
-export function createServer() {
+// Never serve secrets or server code as files, even locally.
+const BLOCKED = /[\\/](\.(git|claude)|\.env[^\\/]*|[^\\/]*\.php)([\\/]|$)/i;
+
+/** tokenOptions go to createTokenHandler (tests pass a fake env and fetch). */
+export function createServer({ tokenOptions } = {}) {
+  const handleToken = createTokenHandler(tokenOptions);
   const mock = createMockGitHub({
     seedText: fs.readFileSync(path.join(root, 'data', 'liaisons.jsonld'), 'utf8'),
     owner: 'DanielWilde2412',
@@ -45,9 +55,13 @@ export function createServer() {
       if (urlPath.startsWith('/mock-github/')) {
         if (await mock.handle(req, res, urlPath.slice('/mock-github'.length))) return;
       }
+      if (urlPath === '/oauth-token.php') {
+        await handleToken(req, res);
+        return;
+      }
 
       let file = path.normalize(path.join(root, urlPath));
-      if (!file.startsWith(root) || /[\\/]\.(git|claude)([\\/]|$)/.test(file)) {
+      if (!file.startsWith(root) || BLOCKED.test(file.slice(root.length))) {
         res.writeHead(403).end('Forbidden');
         return;
       }
@@ -73,5 +87,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   createServer().listen(port, () => {
     console.log(`Viewer:  http://localhost:${port}/`);
     console.log(`Editor:  http://localhost:${port}/edit.html?mock  (pretend GitHub, nothing is saved for real)`);
+    const env = loadEnv();
+    if (env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET) {
+      console.log(`Editor:  http://localhost:${port}/edit.html  (real GitHub sign-in)`);
+    } else {
+      console.log('Real GitHub sign-in is off: .env.local is missing or incomplete (see README).');
+    }
   });
 }
