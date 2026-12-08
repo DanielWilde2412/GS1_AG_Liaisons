@@ -2,7 +2,33 @@
 
 Lists the GS1 Architecture Group liaison for each GSMP work group. It will have a read-only viewer (`index.html`) and an editor for the AG co-chairs (`edit.html`). Both pages read one JSON-LD file, and every change to it is a Git commit.
 
-Status: phase 1 of the implementation plan, covering the repository, seed data, schema and validation. The viewer and editor are not built yet.
+Status: phases 1 and 2 of the implementation plan are done (repository, data, validation, and the viewer). The PWA (offline use) and the editor come next.
+
+## Viewer
+
+`index.html` lists the work groups under SMG and MSWG headings, each with its AG liaison(s). It links to each group's Community Room and charter. It also has:
+
+- a search box that matches group names, people, scopes and "interim"
+- a **By liaison** tab listing each person and the groups they cover
+- a print layout that prints just the table, like the PDF it replaces
+
+The view and search are saved in the address, for example `?view=people&q=harrison`, so a filtered list can be shared as a link.
+
+| File | What it is |
+| --- | --- |
+| `js/dataset.js` | Data logic: resolving people, grouping, search, the by-person list. No DOM, tested in Node |
+| `js/viewer.js` | The Vue 3 (Options API) component |
+| `css/style.css`, `palette.css`, `base.css` | The shared GS1 house style. Don't edit these per tool |
+| `css/tool.css` | Styles for this tool only |
+| `lib/vue.global.prod.js` | Vue 3.5.13, kept here so the page needs no CDN |
+
+To run it locally (it uses ES modules, so it won't open from `file://`):
+
+```
+node dev-server.mjs
+```
+
+Then open http://localhost:8080/.
 
 ## Data
 

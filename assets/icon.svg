@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="32" fill="#002C6C"/>
+  <rect x="32" y="440" width="448" height="24" rx="12" fill="#F26334"/>
+  <text x="256" y="270" fill="#FFFFFF" font-family="'Gotham SSm A', 'Gotham SSm B', Verdana, Arial, sans-serif" font-size="140" font-weight="bold" text-anchor="middle" letter-spacing="4">GS1</text>
+  <text x="256" y="360" fill="#F26334" font-family="'Gotham SSm A', 'Gotham SSm B', Verdana, Arial, sans-serif" font-size="48" font-weight="500" text-anchor="middle" letter-spacing="2">AG LIAISONS</text>
+  <circle cx="90" cy="110" r="28" fill="#F26334"/>
+  <circle cx="160" cy="110" r="16" fill="#C4D7ED"/>
+  <circle cx="210" cy="110" r="10" fill="#C4D7ED"/>
+</svg>

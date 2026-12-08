@@ -1,19 +1,190 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GS1 Architecture Group Liaisons</title>
-  <link rel="stylesheet" href="https://ref.gs1.org/styles/base.css">
-  <style>
-    @media (max-width: 768px) { body { overflow-x: hidden; } }
-  </style>
+  <meta name="description" content="The designated GS1 Architecture Group liaison for each GSMP work group.">
+  <meta name="theme-color" content="#002C6C">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="alternate" type="application/ld+json" href="data/liaisons.jsonld" title="Dataset (JSON-LD)">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/tool.css">
 </head>
 <body>
-  <!-- Placeholder until phase 2 (viewer) of the implementation plan. -->
-  <main>
-    <h1>GS1 Architecture Group Liaisons</h1>
-    <p>The viewer is being built. The data is in <a href="data/liaisons.jsonld">data/liaisons.jsonld</a>.</p>
-  </main>
+  <div id="app">
+
+    <header>
+      <div id="corporateHead">
+        <div class="corp-brand">
+          <a href="./"><img src="assets/gs1logo.png" alt="GS1 logo" id="logo"></a>
+          <p id="headerTitle">ref.gs1.org</p>
+        </div>
+
+        <div class="corp-right">
+          <p id="strapline">The Global Language of Business</p>
+          <div class="header-actions">
+            <button type="button" class="icon-btn" @click="print">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="8"></rect>
+              </svg>
+              <span>Print</span>
+            </button>
+            <a href="data/liaisons.jsonld" class="icon-btn" style="text-decoration: none;" download>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Data (JSON-LD)</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div id="headerBlock">
+        <h1 id="title" class="gs1-h1">GS1 Architecture Group Liaisons</h1>
+        <h2 id="subtitle" class="gs1-h2">The Architecture Group liaison for each GSMP work group</h2>
+      </div>
+    </header>
+
+    <main class="app-main">
+
+      <div id="introText">
+        <p>Each GSMP work group has a designated <strong>GS1 Architecture Group</strong> liaison. The liaison acts as an ambassador for the group, with an emphasis on the <strong>GS1 Architecture Principles</strong>.</p>
+        <p class="last-modified" v-cloak v-if="lastModified">Last updated {{ lastModified }}</p>
+      </div>
+
+      <noscript>
+        <div class="warning-banner">This page needs JavaScript to show the list. The data is also available as <a href="data/liaisons.jsonld">a JSON-LD file</a>.</div>
+      </noscript>
+
+      <div v-cloak>
+        <p v-if="loading" class="loading-state">Loading the liaison list…</p>
+
+        <div v-else-if="error" class="warning-banner" role="alert">
+          <span>{{ error }}</span>
+          <button type="button" class="btn-download btn-download-secondary" @click="load">Try again</button>
+        </div>
+
+        <template v-else>
+          <div class="toolbar">
+            <div class="form-group search-group">
+              <label for="search" class="field-label">Search work groups and liaisons</label>
+              <div class="search-wrapper">
+                <input id="search" ref="search" type="text" class="search-input" v-model.trim="query"
+                       placeholder="For example: EDI, Mark, interim" autocomplete="off" spellcheck="false">
+                <button v-if="query" type="button" class="btn-clear-search" @click="clearSearch" aria-label="Clear search">&times;</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="gs1-tabs" role="tablist" aria-label="Choose a view">
+            <button id="tab-groups" type="button" role="tab" class="tab-btn" :class="{ active: view === 'groups' }"
+                    :aria-selected="view === 'groups' ? 'true' : 'false'" aria-controls="panel-groups"
+                    :tabindex="view === 'groups' ? 0 : -1" @click="setView('groups')" @keydown="onTabKey">By work group</button>
+            <button id="tab-people" type="button" role="tab" class="tab-btn" :class="{ active: view === 'people' }"
+                    :aria-selected="view === 'people' ? 'true' : 'false'" aria-controls="panel-people"
+                    :tabindex="view === 'people' ? 0 : -1" @click="setView('people')" @keydown="onTabKey">By liaison</button>
+          </div>
+
+          <p class="result-count" role="status" aria-live="polite">{{ resultSummary }}</p>
+
+          <!-- ============ By work group ============ -->
+          <section id="panel-groups" role="tabpanel" aria-labelledby="tab-groups" v-show="view === 'groups'">
+            <p v-if="!sections.length" class="no-results">No work group or liaison matches “{{ query }}”.</p>
+
+            <div v-for="section in sections" :key="section.type" class="group-section">
+              <h2 class="section-heading" :id="'h-' + section.type">{{ section.heading }}</h2>
+              <div class="table-responsive">
+                <table class="static-table" :aria-labelledby="'h-' + section.type">
+                  <thead>
+                    <tr>
+                      <th scope="col" class="col-group">Work group</th>
+                      <th scope="col">AG liaison(s)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="g in section.groups" :key="g.id">
+                      <th scope="row" class="group-cell">
+                        <a :href="g.url" target="_blank" rel="noopener" class="group-link">{{ g.label }}<span class="visually-hidden"> (Community Room, opens in a new tab)</span></a>
+                        <span v-if="g.name !== g.label" class="group-official">{{ g.name }}</span>
+                        <span v-if="g.links.length" class="group-links">
+                          <a v-for="link in g.links" :key="link.url" :href="link.url" target="_blank" rel="noopener">{{ link.name }}<span class="visually-hidden"> for {{ g.label }} (opens in a new tab)</span></a>
+                        </span>
+                        <span v-if="g.note" class="group-note">{{ g.note }}</span>
+                      </th>
+                      <td>
+                        <ul class="liaison-list">
+                          <li v-for="l in g.liaisons" :key="l.person['@id'] + l.scope">
+                            <span class="liaison-name">{{ l.person.name }}</span>
+                            <span v-if="l.interim" class="tag-interim">interim</span>
+                            <span v-if="l.scope" class="liaison-scope">{{ l.scope }}</span>
+                          </li>
+                          <li v-if="!g.liaisons.length" class="liaison-none">No liaison assigned</li>
+                        </ul>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <details v-if="disbandedGroups.length" class="disbanded">
+              <summary>Disbanded work groups ({{ disbandedGroups.length }})</summary>
+              <ul>
+                <li v-for="g in disbandedGroups" :key="g.id">
+                  {{ g.label }}<span v-if="g.liaisons.length">: {{ g.liaisons.map(l => l.person.name).join(', ') }}</span>
+                </li>
+              </ul>
+            </details>
+          </section>
+
+          <!-- ============ By liaison ============ -->
+          <section id="panel-people" role="tabpanel" aria-labelledby="tab-people" v-show="view === 'people'">
+            <p v-if="!people.length" class="no-results">No liaison or work group matches “{{ query }}”.</p>
+
+            <div v-else class="table-responsive">
+              <table class="static-table">
+                <caption class="visually-hidden">Work groups covered by each Architecture Group liaison</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" class="col-person">AG liaison</th>
+                    <th scope="col">Work groups</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="p in people" :key="p.person['@id']">
+                    <th scope="row" class="person-cell">{{ p.person.name }}</th>
+                    <td>
+                      <ul class="liaison-list">
+                        <li v-for="r in p.roles" :key="r.group.id + r.scope">
+                          <a :href="r.group.url" target="_blank" rel="noopener">{{ r.group.label }}<span class="visually-hidden"> (opens in a new tab)</span></a>
+                          <span v-if="r.interim" class="tag-interim">interim</span>
+                          <span v-if="r.scope" class="liaison-scope">{{ r.scope }}</span>
+                        </li>
+                      </ul>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </template>
+      </div>
+    </main>
+
+    <footer class="gs1-footer">
+      <p><strong>GS1 Architecture Group Liaisons</strong><span v-cloak v-if="lastModified"> &bull; Last updated {{ lastModified }}</span></p>
+      <p>&copy; GS1 AISBL &bull; <a href="data/liaisons.jsonld">Data (JSON-LD)</a> &bull; <a href="https://github.com/DanielWilde2412/GS1_AG_Liaisons" target="_blank" rel="noopener">Source on GitHub</a></p>
+    </footer>
+
+  </div>
+
+  <script src="lib/vue.global.prod.js"></script>
+  <script type="module" src="js/viewer.js"></script>
 </body>
 </html>

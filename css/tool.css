@@ -1,0 +1,128 @@
+/* GS1 Architecture Group Liaisons: rules specific to this tool.
+   The shared house style is css/style.css; don't edit that per tool. */
+
+[v-cloak] { display: none; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Visible keyboard focus everywhere (style.css only styles inputs). */
+a:focus-visible, button:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--gs1-orange);
+  outline-offset: 2px;
+}
+
+.last-modified {
+  font-size: 0.85rem;
+  color: var(--gs1-text-muted);
+  margin-top: -0.5em;
+}
+
+.toolbar { max-width: 520px; }
+.search-group { margin-bottom: 20px; }
+
+.result-count {
+  font-size: 0.85rem;
+  color: var(--gs1-text-muted);
+  margin: -12px 0 16px;
+}
+
+.section-heading {
+  color: var(--gs1-blue);
+  font-size: 1.25rem;
+  font-weight: 500;
+  margin: 1.5em 0 0.6em;
+}
+.group-section:first-child .section-heading { margin-top: 0; }
+
+/* Read-only tables: no click affordance (style.css highlights every row). */
+.static-table { min-width: 0; table-layout: fixed; }
+.static-table tbody tr { cursor: default; }
+.static-table tbody tr:hover { background: none; color: inherit; }
+.static-table tbody th, .static-table td { vertical-align: top; overflow-wrap: anywhere; }
+.static-table tbody th {
+  background: none;
+  border-bottom: 1px solid var(--gs1-border-light);
+  color: var(--gs1-text-main);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.static-table tbody tr:last-child th { border-bottom: none; }
+.static-table .col-group { width: 55%; }
+.static-table .col-person { width: 35%; }
+
+.static-table a { color: var(--gs1-color-link-accessible); }
+.static-table a:hover { color: var(--gs1-blue); }
+
+.group-link { font-weight: 600; }
+.group-link::after, .liaison-list a::after { content: " \2197"; font-size: 0.8em; }
+
+.group-official, .group-links, .group-note {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--gs1-text-muted);
+  margin-top: 2px;
+}
+.group-links a { margin-right: 0.8em; }
+.group-note { font-style: italic; }
+
+.person-cell { font-weight: 600 !important; color: var(--gs1-blue) !important; }
+
+.liaison-list { list-style: none; margin: 0; padding: 0; }
+.liaison-list li + li { margin-top: 6px; }
+.liaison-scope {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--gs1-text-muted);
+}
+.liaison-none { color: var(--gs1-text-muted); font-style: italic; }
+
+.tag-interim {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.6;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--gs1-blue);
+  background: var(--gs1-color-ui-2);
+  border: 1px solid var(--gs1-border-color);
+  border-radius: var(--gs1-radius);
+  vertical-align: 1px;
+}
+
+.disbanded { margin-top: 24px; font-size: 0.9rem; color: var(--gs1-text-muted); }
+.disbanded summary { cursor: pointer; color: var(--gs1-blue); font-weight: 600; }
+
+.warning-banner { justify-content: space-between; flex-wrap: wrap; }
+
+@media (max-width: 768px) {
+  .toolbar { max-width: none; }
+  .static-table .col-group { width: 50%; }
+  th, td { padding: 10px 12px; }
+}
+
+/* Print: just the table, like the PDF it replaces. */
+@media print {
+  @page { margin: 15mm; }
+  body { background: #fff; font-size: 10pt; }
+  .header-actions, .toolbar, .gs1-tabs, .result-count, .disbanded, #introText p:first-child { display: none !important; }
+  #corporateHead { border: none; padding: 0 0 8pt; min-height: 0; }
+  #headerBlock { box-shadow: none; padding: 8pt 0; background: none; color: #000; border-bottom: 2pt solid var(--gs1-orange); }
+  #headerBlock h1#title, #headerBlock h2#subtitle { color: #000; }
+  main.app-main { margin: 12pt 0 0; padding: 0; max-width: none; }
+  .table-responsive { border: none; overflow: visible; }
+  tr, li { break-inside: avoid; }
+  .group-link::after, .liaison-list a::after { content: none; }
+  .static-table a { color: #000; text-decoration: none; }
+  footer.gs1-footer { margin-top: 12pt; padding: 8pt 0 0; background: none; }
+}
