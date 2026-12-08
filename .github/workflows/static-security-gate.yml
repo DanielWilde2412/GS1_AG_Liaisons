@@ -1,0 +1,68 @@
+name: GS1 Static Tool Security & Syntax Gate
+on:
+  push:
+    branches: [ main, release ]
+  pull_request:
+    branches: [ main, release ]
+
+jobs:
+  verify-static-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Block forbidden server-side, Apache/IIS override and secret files
+        run: |
+          FORBIDDEN=$(find . -path './.git' -prune -o -type f \( \
+            -iname "*.php" -o -iname "*.phtml" -o -iname "*.cgi" -o -iname "*.pl" -o \
+            -iname "*.asp" -o -iname "*.aspx" -o -iname "*.jsp" -o \
+            -iname "*.sh" -o -iname "*.bat" -o -iname "*.ps1" -o -iname "*.exe" -o -iname "*.dll" -o \
+            -iname ".htaccess" -o -iname ".htpasswd" -o -iname "web.config" -o -iname "nginx.conf" -o \
+            -iname ".env" -o -iname ".env.*" -o -iname "*.pem" -o -iname "*.key" -o -iname "*.sql" \
+          \) -print)
+          if [ -n "$FORBIDDEN" ]; then
+            echo "ERROR: Forbidden server/config/secret files detected:"
+            echo "$FORBIDDEN"
+            exit 1
+          fi
+          echo "No forbidden files."
+
+      - name: Scan for hardcoded API keys or GitHub tokens
+        run: |
+          if grep -RInE "(ghp_[A-Za-z0-9]{30,}|gho_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|AIza[0-9A-Za-z_-]{35}|sk-[A-Za-z0-9_-]{32,})" \
+            --exclude-dir=.git --exclude="static-security-gate.yml" .; then
+            echo "ERROR: Hardcoded token or API key detected in source files!"
+            exit 1
+          fi
+          echo "No hardcoded tokens."
+
+      - name: Block server-side code inside allowed files
+        run: |
+          if grep -RIn --include="*.html" --include="*.js" --include="*.mjs" -E "<\?php" --exclude-dir=.git .; then
+            echo "ERROR: PHP tags found in static files."
+            exit 1
+          fi
+          if [ ! -f index.html ]; then
+            echo "ERROR: index.html entrypoint is missing."
+            exit 1
+          fi
+
+      - name: Validate all JSON, JSON-LD and web manifest files
+        run: |
+          python3 - <<'EOF'
+          import glob, json, sys
+          bad = 0
+          for pattern in ("**/*.json", "**/*.jsonld", "**/*.webmanifest"):
+              for path in glob.glob(pattern, recursive=True):
+                  if "node_modules" in path:
+                      continue
+                  try:
+                      with open(path, "r", encoding="utf-8") as f:
+                          json.load(f)
+                  except Exception as e:
+                      print(f"INVALID JSON in {path}: {e}")
+                      bad += 1
+          if bad:
+              sys.exit(1)
+          print("All JSON / JSON-LD files validated.")
+          EOF

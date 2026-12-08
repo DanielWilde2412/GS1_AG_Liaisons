@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ref.gs1.org/architecture/gsmp-liaisons/liaisons.schema.json",
+  "title": "GS1 Architecture Group Liaisons dataset",
+  "description": "Structure of data/liaisons.jsonld. Cross-references (every liaison points at a listed person, ids and positions are unique) are checked by js/validate.js, because JSON Schema cannot express them.",
+  "type": "object",
+  "required": ["@context", "@id", "@type", "name", "dateModified", "people", "workGroups"],
+  "additionalProperties": false,
+  "properties": {
+    "@context": { "const": "context.jsonld" },
+    "@id": { "type": "string", "format": "uri" },
+    "@type": { "const": "Dataset" },
+    "name": { "$ref": "#/$defs/text" },
+    "description": { "$ref": "#/$defs/text" },
+    "dateModified": { "type": "string", "format": "date" },
+    "isBasedOn": { "$ref": "#/$defs/text" },
+    "people": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/person" }
+    },
+    "workGroups": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/workGroup" }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S(.*\\S)?$"
+    },
+    "localId": {
+      "description": "A fragment id such as #mark-harrison: lower-case letters and digits separated by single hyphens.",
+      "type": "string",
+      "pattern": "^#[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "httpsUrl": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "person": {
+      "type": "object",
+      "required": ["@id", "@type", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "@id": { "$ref": "#/$defs/localId" },
+        "@type": { "const": "Person" },
+        "name": { "$ref": "#/$defs/text" }
+      }
+    },
+    "link": {
+      "type": "object",
+      "required": ["@type", "name", "url"],
+      "additionalProperties": false,
+      "properties": {
+        "@type": { "const": "DigitalDocument" },
+        "name": { "$ref": "#/$defs/text" },
+        "url": { "$ref": "#/$defs/httpsUrl" }
+      }
+    },
+    "liaison": {
+      "type": "object",
+      "required": ["@type", "member"],
+      "additionalProperties": false,
+      "properties": {
+        "@type": { "const": "Role" },
+        "member": {
+          "type": "object",
+          "required": ["@id"],
+          "additionalProperties": false,
+          "properties": {
+            "@id": { "$ref": "#/$defs/localId" }
+          }
+        },
+        "scope": { "$ref": "#/$defs/text" },
+        "interim": { "type": "boolean" },
+        "startDate": { "type": "string", "format": "date" }
+      }
+    },
+    "workGroup": {
+      "type": "object",
+      "required": ["@id", "@type", "groupType", "name", "alternateName", "url", "status", "position", "liaisons"],
+      "additionalProperties": false,
+      "properties": {
+        "@id": { "$ref": "#/$defs/localId" },
+        "@type": { "const": "Organization" },
+        "groupType": { "enum": ["SMG", "MSWG", "sub-team"] },
+        "name": { "$ref": "#/$defs/text" },
+        "alternateName": { "$ref": "#/$defs/text" },
+        "url": { "$ref": "#/$defs/httpsUrl" },
+        "subjectOf": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/link" }
+        },
+        "status": { "enum": ["active", "disbanded"] },
+        "position": { "type": "integer", "minimum": 1 },
+        "note": { "$ref": "#/$defs/text" },
+        "liaisons": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/liaison" }
+        }
+      }
+    }
+  }
+}

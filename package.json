@@ -1,0 +1,10 @@
+{
+  "name": "gs1-ag-liaisons",
+  "private": true,
+  "description": "GS1 Architecture Group Liaisons viewer and editor. No dependencies and no build step; this file only sets ES modules and the test commands.",
+  "type": "module",
+  "scripts": {
+    "check-data": "node scripts/check-data.js",
+    "test": "node --test \"tests/*.test.js\""
+  }
+}
