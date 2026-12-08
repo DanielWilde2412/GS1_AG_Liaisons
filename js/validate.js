@@ -44,6 +44,13 @@ function show(v) {
   return JSON.stringify(v);
 }
 
+// Plain-language explanations for the schema's patterns.
+const PATTERN_HINTS = {
+  '^https://': 'must be a web address starting with https://',
+  '^#[a-z0-9]+(-[a-z0-9]+)*$': 'must be an id such as #mark-harrison (lower-case letters, digits and single hyphens)',
+  '^\\S(.*\\S)?$': 'must not start or end with a space',
+};
+
 export function checkSchema(data, schema) {
   const problems = [];
   const err = (path, message) => problems.push({ level: 'error', path: path || '/', message });
@@ -69,7 +76,7 @@ export function checkSchema(data, schema) {
     if (typeof value === 'string') {
       if (node.minLength !== undefined && value.length < node.minLength) err(path, 'must not be empty');
       else if (node.pattern && !new RegExp(node.pattern, 'u').test(value)) {
-        err(path, `${show(value)} does not match the expected pattern ${node.pattern}`);
+        err(path, `${show(value)} ${PATTERN_HINTS[node.pattern] || `does not match the expected pattern ${node.pattern}`}`);
       }
       if (node.format === 'date' && !isDate(value)) err(path, `${show(value)} is not a date in the form YYYY-MM-DD`);
       if (node.format === 'uri' && !isUri(value)) err(path, `${show(value)} is not a valid URL`);

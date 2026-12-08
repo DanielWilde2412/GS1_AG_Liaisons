@@ -65,7 +65,7 @@ test('rejects an unknown status', () => {
 
 test('rejects a non-https link', () => {
   assertFails(broken(d => { d.workGroups[0].url = 'http://xchange.gs1.org/cr/gsmp/smg/gsmpidsmg'; }),
-    '/workGroups/0/url', 'pattern');
+    '/workGroups/0/url', 'starting with https://');
 });
 
 test('rejects text that is not a URL', () => {
@@ -81,12 +81,12 @@ test('rejects interim given as text instead of true/false', () => {
 });
 
 test('rejects a badly formed id', () => {
-  assertFails(broken(d => { d.people[0]['@id'] = '#Eugen Sehorz'; }), '/people/0/@id', 'pattern');
+  assertFails(broken(d => { d.people[0]['@id'] = '#Eugen Sehorz'; }), '/people/0/@id', 'must be an id such as #mark-harrison');
 });
 
 test('rejects empty or padded names', () => {
   assertFails(broken(d => { d.people[0].name = ''; }), '/people/0/name', 'must not be empty');
-  assertFails(broken(d => { d.people[0].name = ' Eugen Sehorz'; }), '/people/0/name', 'pattern');
+  assertFails(broken(d => { d.people[0].name = ' Eugen Sehorz'; }), '/people/0/name', 'must not start or end with a space');
 });
 
 test('rejects a position of zero or a fraction', () => {

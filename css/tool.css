@@ -105,6 +105,115 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 
 .warning-banner { justify-content: space-between; flex-wrap: wrap; }
 
+/* ==================== Editor (edit.html) ==================== */
+
+.muted { color: var(--gs1-text-muted); font-size: 0.85rem; }
+.editor-message { margin-bottom: 20px; }
+.editor-message ul, .review-dialog .warning-banner ul, .review-dialog .alert-banner ul { margin: 6px 0 0; padding-left: 1.2em; }
+
+.signed-in-as { font-size: 0.85rem; color: var(--gs1-text-muted); }
+.icon-btn:disabled, .btn-download:disabled { opacity: 0.45; cursor: not-allowed; }
+.icon-btn:disabled:hover { background: #fff; color: var(--gs1-blue); border-color: var(--gs1-border-color); }
+.link-btn {
+  background: none; border: none; padding: 0; font: inherit; cursor: pointer;
+  color: var(--gs1-color-link-accessible); text-decoration: underline;
+}
+
+.source-card { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 16px 20px; }
+.source-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.source-text .field-label { margin: 0; }
+.source-label { font-family: Consolas, "Courier New", monospace; font-size: 0.85rem; overflow-wrap: anywhere; }
+.source-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.file-btn { position: relative; }
+.file-btn:focus-within { outline: 3px solid var(--gs1-orange); outline-offset: 2px; }
+
+.save-bar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  background: #fff; border: 1px solid var(--gs1-border-color); border-radius: var(--gs1-radius);
+  padding: 10px 16px; margin-bottom: 24px;
+}
+.save-bar.dirty { border-left: 5px solid var(--gs1-orange); }
+
+.panel-actions { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.card-heading { color: var(--gs1-blue); font-size: 1.1rem; font-weight: 600; margin: 0 0 4px; }
+.liaisons-heading { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gs1-text-muted); margin: 16px 0 6px; }
+
+.group-card { padding: 18px 20px; }
+.group-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.group-card .group-links a { margin-right: 0.8em; color: var(--gs1-color-link-accessible); }
+.row-actions { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.row-actions .icon-btn { padding: 5px 10px; font-size: 0.8rem; }
+
+.liaison-edit-list { list-style: none; margin: 0; padding: 0; }
+.liaison-row {
+  display: grid; grid-template-columns: minmax(150px, 1.2fr) minmax(120px, 1.5fr) auto auto;
+  gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--gs1-border-light);
+}
+.liaison-row select, .liaison-row input[type=text] { padding: 6px 10px; font-size: 0.9rem; }
+.add-liaison { border-bottom: none; margin-top: 6px; }
+.add-btn { justify-self: start; }
+.check-label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; white-space: nowrap; }
+.check-label input, .radio-label input { accent-color: var(--gs1-orange); width: 16px; height: 16px; }
+
+.group-form .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.inner-form { border-top: 1px solid var(--gs1-border-light); margin-top: 14px; padding-top: 14px; }
+.inline-fields { display: flex; gap: 8px; align-items: center; }
+.inline-fields input[type=text] { flex: 1; min-width: 0; }
+.links-fieldset, .save-mode { border: none; padding: 0; margin: 0 0 18px; }
+.link-row { margin-bottom: 8px; }
+.form-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+
+.add-person { align-items: center; padding: 16px 20px; }
+.add-person .field-label { margin: 0; white-space: nowrap; }
+.col-actions { width: 190px; }
+
+.disbanded-list ul { list-style: none; padding: 0; }
+.disbanded-list li { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+
+.history-list { list-style: none; padding: 0; margin: 0; }
+.history-list li { display: flex; flex-direction: column; padding: 10px 0; border-bottom: 1px solid var(--gs1-border-light); }
+
+textarea {
+  width: 100%; padding: 10px 14px; font: inherit; font-size: 0.9rem;
+  border: 1px solid var(--gs1-border-color); border-radius: var(--gs1-radius);
+}
+textarea:focus { outline: none; border-color: var(--gs1-orange); box-shadow: 0 0 0 3px rgba(242, 99, 52, 0.15); }
+
+.review-dialog {
+  width: min(860px, calc(100vw - 32px)); max-height: calc(100vh - 48px);
+  border: 1px solid var(--gs1-border-color); border-radius: var(--gs1-radius);
+  padding: 24px; color: var(--gs1-text-main);
+}
+.review-dialog::backdrop { background: rgba(0, 44, 108, 0.35); }
+.review-subheading { font-size: 0.95rem; color: var(--gs1-blue); margin: 12px 0 6px; }
+.change-list { margin: 0 0 16px; padding-left: 1.2em; }
+.change-list li { margin-bottom: 4px; }
+.radio-label { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; font-size: 0.9rem; }
+.radio-label input { margin-top: 4px; }
+
+.diff-details { margin-bottom: 16px; }
+.diff-details summary { cursor: pointer; color: var(--gs1-blue); font-weight: 600; font-size: 0.9rem; }
+.diff {
+  background: #f8f9fa; border: 1px solid var(--gs1-border-light); border-radius: var(--gs1-radius);
+  margin-top: 8px; padding: 8px 0; max-height: 320px; overflow: auto;
+  font-family: Consolas, "Courier New", monospace; font-size: 0.8rem;
+}
+.diff-hunk + .diff-hunk { border-top: 1px dashed var(--gs1-border-color); margin-top: 6px; padding-top: 6px; }
+.diff-line { white-space: pre-wrap; word-break: break-all; padding: 0 10px; }
+.diff-line.add { background: #e6f4ea; }
+.diff-line.del { background: var(--gs1-danger-bg); }
+.diff-sign { display: inline-block; width: 1.2em; color: var(--gs1-text-muted); }
+
+@media (max-width: 768px) {
+  .liaison-row { grid-template-columns: 1fr 1fr; }
+  .liaison-row .row-actions, .add-liaison .add-btn { grid-column: 1 / -1; }
+  .group-form .form-grid { grid-template-columns: 1fr; }
+  .inline-fields { flex-wrap: wrap; }
+  .add-person { flex-wrap: wrap; }
+  .save-bar .btn-download { width: auto; }
+}
+
 @media (max-width: 768px) {
   .toolbar { max-width: none; }
   .static-table .col-group { width: 50%; }

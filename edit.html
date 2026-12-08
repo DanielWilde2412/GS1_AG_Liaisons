@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editor: GS1 Architecture Group Liaisons</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#002C6C">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/tool.css">
+</head>
+<body>
+  <div id="app">
+
+    <header>
+      <div id="corporateHead">
+        <div class="corp-brand">
+          <a href="./"><img src="assets/gs1logo.png" alt="GS1 logo" id="logo"></a>
+          <p id="headerTitle">ref.gs1.org</p>
+        </div>
+
+        <div class="corp-right">
+          <p id="strapline">The Global Language of Business</p>
+          <div class="header-actions" v-cloak>
+            <a href="./" class="icon-btn" style="text-decoration: none;">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <span>View list</span>
+            </a>
+            <template v-if="signedIn">
+              <span class="signed-in-as">Signed in as <strong>{{ user.login }}</strong></span>
+              <button type="button" class="icon-btn" @click="signOut"><span>Sign out</span></button>
+            </template>
+            <button v-else type="button" class="icon-btn" @click="signIn" :disabled="signingIn">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"></path>
+              </svg>
+              <span>{{ signingIn ? 'Signing in…' : 'Sign in with GitHub' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="headerBlock">
+        <h1 id="title" class="gs1-h1">GS1 Architecture Group Liaisons</h1>
+        <h2 id="subtitle" class="gs1-h2">Editor for the Architecture Group co-chairs</h2>
+      </div>
+    </header>
+
+    <main class="app-main editor" v-cloak>
+
+      <div v-if="message" :class="message.kind === 'error' ? 'warning-banner' : 'alert-banner'" :role="message.kind === 'error' ? 'alert' : 'status'" class="editor-message">
+        <span>{{ message.text }} <a v-if="message.url" :href="message.url" target="_blank" rel="noopener">Open on GitHub</a></span>
+        <button type="button" class="btn-close-alert" @click="message = null" aria-label="Dismiss message">&times;</button>
+      </div>
+
+      <p v-if="loading" class="loading-state">Loading the liaison list from GitHub…</p>
+
+      <div v-else-if="loadError" class="warning-banner" role="alert">
+        <span>{{ loadError }}</span>
+        <button type="button" class="btn-download btn-download-secondary" @click="load()">Try again</button>
+      </div>
+
+      <template v-else-if="data">
+        <!-- ============ Source and file actions ============ -->
+        <div class="gs1-card source-card">
+          <div class="source-text">
+            <span class="field-label">Editing</span>
+            <span class="source-label">{{ sourceLabel }}</span>
+            <span class="muted">Last updated {{ lastModified }}</span>
+          </div>
+          <div class="source-actions">
+            <button type="button" class="icon-btn" @click="reload">Reload from GitHub</button>
+            <button type="button" class="icon-btn" @click="download">Download JSON-LD</button>
+            <label class="icon-btn file-btn">Open local file
+              <input type="file" accept=".jsonld,.json,application/ld+json,application/json" @change="openLocalFile" class="visually-hidden">
+            </label>
+          </div>
+        </div>
+
+        <div v-if="!signedIn" class="alert-banner" role="note">
+          <span>Anyone can make changes here and download them. To save changes to GitHub, <button type="button" class="link-btn" @click="signIn">sign in with GitHub</button> using an account with write access to the repository.</span>
+        </div>
+        <div v-else-if="!canPush" class="warning-banner" role="note">
+          <span>You're signed in as {{ user.login }}, but that account can't save to {{ config.owner }}/{{ config.repo }}. Ask the repository owner to add you as a collaborator with write access. You can still download your changes.</span>
+        </div>
+
+        <!-- ============ Unsaved changes ============ -->
+        <div class="save-bar" :class="{ dirty: changes.length }" role="region" aria-label="Unsaved changes">
+          <span v-if="changes.length"><strong>{{ changes.length }}</strong> unsaved change{{ changes.length === 1 ? '' : 's' }}</span>
+          <span v-else class="muted">No unsaved changes</span>
+          <button type="button" class="btn-download" :disabled="!changes.length" @click="openReview">Review and save</button>
+        </div>
+
+        <div class="gs1-tabs" role="tablist" aria-label="Editor sections">
+          <button type="button" role="tab" id="etab-groups" class="tab-btn" :class="{ active: tab === 'groups' }" :aria-selected="tab === 'groups' ? 'true' : 'false'" aria-controls="epanel-groups" @click="tab = 'groups'">Work groups</button>
+          <button type="button" role="tab" id="etab-people" class="tab-btn" :class="{ active: tab === 'people' }" :aria-selected="tab === 'people' ? 'true' : 'false'" aria-controls="epanel-people" @click="tab = 'people'">People</button>
+          <button type="button" role="tab" id="etab-history" class="tab-btn" :class="{ active: tab === 'history' }" :aria-selected="tab === 'history' ? 'true' : 'false'" aria-controls="epanel-history" @click="showHistory">History</button>
+        </div>
+
+        <datalist id="people-list">
+          <option v-for="p in people" :key="p['@id']" :value="p.name"></option>
+        </datalist>
+
+        <!-- ============ Work groups ============ -->
+        <section id="epanel-groups" role="tabpanel" aria-labelledby="etab-groups" v-show="tab === 'groups'">
+          <div class="panel-actions">
+            <button type="button" class="btn-download btn-download-secondary" @click="startAddGroup" :disabled="editingGroup === 'new'">+ Add work group</button>
+          </div>
+
+          <!-- New / edit group form -->
+          <form v-if="editingGroup === 'new'" class="gs1-card group-form" @submit.prevent="saveGroup" aria-labelledby="gf-heading-new">
+            <h3 id="gf-heading-new" class="card-heading">New work group</h3>
+            <div class="form-group">
+              <label for="gf-pasted" class="field-label">Community Room or gs1.org link (optional)</label>
+              <div class="inline-fields">
+                <input id="gf-pasted" type="text" v-model="groupForm.pasted" placeholder="https://xchange.gs1.org/cr/gsmp/mswg/…" autocomplete="off">
+                <button type="button" class="icon-btn" @click="usePastedLink" :disabled="!groupForm.pasted.trim()">Fill in from link</button>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="gf-type" class="field-label">Type</label>
+                <select id="gf-type" v-model="groupForm.groupType">
+                  <option value="SMG">SMG (Standards Maintenance Group)</option>
+                  <option value="MSWG">MSWG (Mission-specific Working Group)</option>
+                  <option value="sub-team">Sub-team</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="gf-url" class="field-label">Community Room link</label>
+                <input id="gf-url" type="text" v-model="groupForm.url" placeholder="https://xchange.gs1.org/cr/gsmp/…">
+              </div>
+              <div class="form-group">
+                <label for="gf-name" class="field-label">Official name (as on gs1.org)</label>
+                <input id="gf-name" type="text" v-model="groupForm.name" required>
+              </div>
+              <div class="form-group">
+                <label for="gf-alt" class="field-label">Short name (shown in the list)</label>
+                <input id="gf-alt" type="text" v-model="groupForm.alternateName" placeholder="Defaults to the official name">
+              </div>
+            </div>
+            <fieldset class="links-fieldset">
+              <legend class="field-label">Other links (charter and so on)</legend>
+              <div v-for="(link, i) in groupForm.links" :key="i" class="inline-fields link-row">
+                <input type="text" v-model="link.name" :aria-label="'Link ' + (i + 1) + ' name'" placeholder="Name, e.g. Charter">
+                <input type="text" v-model="link.url" :aria-label="'Link ' + (i + 1) + ' address'" placeholder="https://…">
+                <button type="button" class="icon-btn" @click="removeLink(i)" :aria-label="'Remove link ' + (i + 1)">Remove</button>
+              </div>
+              <button type="button" class="icon-btn" @click="addLink">+ Add link</button>
+            </fieldset>
+            <div class="form-group">
+              <label for="gf-note" class="field-label">Note (optional)</label>
+              <input id="gf-note" type="text" v-model="groupForm.note">
+            </div>
+            <div class="form-buttons">
+              <button type="submit" class="btn-download">Add work group</button>
+              <button type="button" class="btn-download btn-download-secondary" @click="cancelGroup">Cancel</button>
+            </div>
+          </form>
+
+          <div v-for="section in sections" :key="section.type">
+            <h2 class="section-heading">{{ section.heading }}</h2>
+            <p v-if="!section.groups.length" class="no-results">None yet.</p>
+
+            <article v-for="g in section.groups" :key="g['@id']" class="gs1-card group-card" :aria-labelledby="'gh-' + g['@id'].slice(1)">
+              <div class="group-card-head">
+                <div>
+                  <h3 class="card-heading" :id="'gh-' + g['@id'].slice(1)">{{ g.alternateName || g.name }}</h3>
+                  <span v-if="g.name !== g.alternateName" class="group-official">{{ g.name }}</span>
+                  <span class="group-links">
+                    <a v-if="g.url" :href="g.url" target="_blank" rel="noopener">Community Room</a>
+                    <a v-for="link in g.subjectOf || []" :key="link.url" :href="link.url" target="_blank" rel="noopener">{{ link.name }}</a>
+                  </span>
+                  <span v-if="g.note" class="group-note">{{ g.note }}</span>
+                </div>
+                <div class="row-actions">
+                  <button type="button" class="icon-btn" @click="startEditGroup(g)" :aria-label="'Edit details of ' + groupLabel(g)">Edit details</button>
+                  <button type="button" class="icon-btn" @click="moveGroup(g, -1)" :disabled="!canMove(g, -1)" :aria-label="'Move ' + groupLabel(g) + ' up'">&uarr;</button>
+                  <button type="button" class="icon-btn" @click="moveGroup(g, 1)" :disabled="!canMove(g, 1)" :aria-label="'Move ' + groupLabel(g) + ' down'">&darr;</button>
+                  <button type="button" class="icon-btn" @click="setStatus(g, 'disbanded')" :aria-label="'Mark ' + groupLabel(g) + ' as disbanded'">Disband</button>
+                </div>
+              </div>
+
+              <form v-if="editingGroup === g['@id']" class="group-form inner-form" @submit.prevent="saveGroup">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="gf-type" class="field-label">Type</label>
+                    <select id="gf-type" v-model="groupForm.groupType">
+                      <option value="SMG">SMG (Standards Maintenance Group)</option>
+                      <option value="MSWG">MSWG (Mission-specific Working Group)</option>
+                      <option value="sub-team">Sub-team</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="gf-url" class="field-label">Community Room link</label>
+                    <input id="gf-url" type="text" v-model="groupForm.url">
+                  </div>
+                  <div class="form-group">
+                    <label for="gf-name" class="field-label">Official name (as on gs1.org)</label>
+                    <input id="gf-name" type="text" v-model="groupForm.name" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="gf-alt" class="field-label">Short name (shown in the list)</label>
+                    <input id="gf-alt" type="text" v-model="groupForm.alternateName">
+                  </div>
+                </div>
+                <fieldset class="links-fieldset">
+                  <legend class="field-label">Other links (charter and so on)</legend>
+                  <div v-for="(link, i) in groupForm.links" :key="i" class="inline-fields link-row">
+                    <input type="text" v-model="link.name" :aria-label="'Link ' + (i + 1) + ' name'" placeholder="Name, e.g. Charter">
+                    <input type="text" v-model="link.url" :aria-label="'Link ' + (i + 1) + ' address'" placeholder="https://…">
+                    <button type="button" class="icon-btn" @click="removeLink(i)" :aria-label="'Remove link ' + (i + 1)">Remove</button>
+                  </div>
+                  <button type="button" class="icon-btn" @click="addLink">+ Add link</button>
+                </fieldset>
+                <div class="form-group">
+                  <label for="gf-note" class="field-label">Note (optional)</label>
+                  <input id="gf-note" type="text" v-model="groupForm.note">
+                </div>
+                <div class="form-buttons">
+                  <button type="submit" class="btn-download">Apply</button>
+                  <button type="button" class="btn-download btn-download-secondary" @click="cancelGroup">Cancel</button>
+                </div>
+              </form>
+
+              <h4 class="liaisons-heading">AG liaison(s)</h4>
+              <ul class="liaison-edit-list">
+                <li v-for="(l, i) in g.liaisons" :key="l.member['@id'] + '|' + (l.scope || '')" class="liaison-row">
+                  <select :value="l.member['@id']" @change="updateLiaison(g, i, { person: $event.target.value })" :aria-label="'Liaison ' + (i + 1) + ' for ' + groupLabel(g)">
+                    <option v-for="p in people" :key="p['@id']" :value="p['@id']">{{ p.name }}</option>
+                  </select>
+                  <input type="text" :value="l.scope || ''" @change="updateLiaison(g, i, { scope: $event.target.value })" placeholder="Scope (optional)" :aria-label="'Scope for ' + personName(l.member['@id']) + ', ' + groupLabel(g)">
+                  <label class="check-label"><input type="checkbox" :checked="!!l.interim" @change="updateLiaison(g, i, { interim: $event.target.checked })"> Interim</label>
+                  <span class="row-actions">
+                    <button type="button" class="icon-btn" @click="moveLiaison(g, i, -1)" :disabled="i === 0" :aria-label="'Move ' + personName(l.member['@id']) + ' up'">&uarr;</button>
+                    <button type="button" class="icon-btn" @click="moveLiaison(g, i, 1)" :disabled="i === g.liaisons.length - 1" :aria-label="'Move ' + personName(l.member['@id']) + ' down'">&darr;</button>
+                    <button type="button" class="icon-btn" @click="removeLiaison(g, i)" :aria-label="'Remove ' + personName(l.member['@id']) + ' from ' + groupLabel(g)">Remove</button>
+                  </span>
+                </li>
+                <li v-if="!g.liaisons.length" class="muted">No liaison yet.</li>
+              </ul>
+
+              <form class="liaison-row add-liaison" @submit.prevent="addLiaison(g)" v-if="newLiaison[g['@id']]">
+                <input type="text" list="people-list" v-model="newLiaison[g['@id']].person" placeholder="Add a liaison: type a name" :aria-label="'New liaison for ' + groupLabel(g)" autocomplete="off">
+                <input type="text" v-model="newLiaison[g['@id']].scope" placeholder="Scope (optional)" :aria-label="'Scope for the new liaison, ' + groupLabel(g)">
+                <label class="check-label"><input type="checkbox" v-model="newLiaison[g['@id']].interim"> Interim</label>
+                <button type="submit" class="icon-btn add-btn">{{ newLiaisonIsNewPerson(g) ? 'Add new person' : 'Add' }}</button>
+              </form>
+            </article>
+          </div>
+
+          <div v-if="disbanded.length" class="disbanded-list">
+            <h2 class="section-heading">Disbanded work groups</h2>
+            <p class="muted">Kept in the data for the record and not shown in the public list.</p>
+            <ul>
+              <li v-for="g in disbanded" :key="g['@id']">
+                {{ g.alternateName || g.name }}
+                <button type="button" class="icon-btn" @click="setStatus(g, 'active')" :aria-label="'Restore ' + groupLabel(g)">Restore</button>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ People ============ -->
+        <section id="epanel-people" role="tabpanel" aria-labelledby="etab-people" v-show="tab === 'people'">
+          <form class="gs1-card inline-fields add-person" @submit.prevent="addPerson">
+            <label for="new-person" class="field-label">Add a person</label>
+            <input id="new-person" type="text" v-model="newPersonName" placeholder="Full name" autocomplete="off">
+            <button type="submit" class="btn-download btn-download-secondary" :disabled="!newPersonName.trim()">Add</button>
+          </form>
+
+          <div class="table-responsive">
+            <table class="static-table">
+              <caption class="visually-hidden">People and the work groups they cover</caption>
+              <thead>
+                <tr><th scope="col" class="col-person">Name</th><th scope="col">Liaison for</th><th scope="col" class="col-actions">Actions</th></tr>
+              </thead>
+              <tbody>
+                <tr v-for="p in people" :key="p['@id']">
+                  <th scope="row" class="person-cell">
+                    <form v-if="renaming === p['@id']" class="inline-fields" @submit.prevent="saveRename">
+                      <input type="text" v-model="renameText" :aria-label="'New name for ' + p.name">
+                      <button type="submit" class="icon-btn">Save</button>
+                      <button type="button" class="icon-btn" @click="renaming = null">Cancel</button>
+                    </form>
+                    <template v-else>{{ p.name }}</template>
+                  </th>
+                  <td>
+                    <span v-if="!groupsFor(p['@id']).length" class="muted">No groups</span>
+                    <span v-else>{{ groupsFor(p['@id']).map(groupLabel).join('; ') }}</span>
+                  </td>
+                  <td class="row-actions">
+                    <button type="button" class="icon-btn" @click="startRename(p)" :aria-label="'Rename ' + p.name">Rename</button>
+                    <button type="button" class="icon-btn" @click="removePerson(p)" :disabled="groupsFor(p['@id']).length > 0"
+                            :title="groupsFor(p['@id']).length ? 'Remove them from their groups first' : ''" :aria-label="'Remove ' + p.name">Remove</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ History ============ -->
+        <section id="epanel-history" role="tabpanel" aria-labelledby="etab-history" v-show="tab === 'history'">
+          <p v-if="history.loading" class="loading-state">Loading recent changes…</p>
+          <div v-else-if="history.error" class="warning-banner" role="alert">{{ history.error }}</div>
+          <ol v-else class="history-list">
+            <li v-for="c in history.items" :key="c.sha">
+              <a :href="c.url" target="_blank" rel="noopener">{{ c.title }}</a>
+              <span class="muted">{{ c.author }} &bull; {{ formatDateTime(c.date) }}</span>
+            </li>
+          </ol>
+        </section>
+      </template>
+
+      <!-- ============ Review and save ============ -->
+      <dialog ref="reviewDialog" class="review-dialog" aria-labelledby="review-title" @close="review.open = false">
+        <div v-if="review.open">
+          <h2 id="review-title" class="card-heading">Review and save</h2>
+
+          <template v-if="review.result">
+            <div class="alert-banner" role="status">
+              <span v-if="review.result.mode === 'pr'">Pull request #{{ review.result.number }} opened. The change appears in the list once it is merged.
+                <a :href="review.result.url" target="_blank" rel="noopener">Open the pull request</a></span>
+              <span v-else>Saved to {{ config.branch }}. <a :href="review.result.url" target="_blank" rel="noopener">See the commit</a></span>
+            </div>
+            <div class="form-buttons"><button type="button" class="btn-download" @click="closeReview">Close</button></div>
+          </template>
+
+          <template v-else-if="review.conflict">
+            <div class="warning-banner" role="alert">
+              <span>Someone else changed the liaison list on GitHub since you opened it, so nothing was saved. Download your version to keep it, then reload the latest version and re-apply your changes.</span>
+            </div>
+            <div class="form-buttons">
+              <button type="button" class="btn-download" @click="downloadMine">Download my version</button>
+              <button type="button" class="btn-download btn-download-secondary" @click="discardAndReload">Reload the latest version</button>
+            </div>
+          </template>
+
+          <template v-else>
+            <h3 class="review-subheading">Changes</h3>
+            <ul class="change-list">
+              <li v-for="c in changes" :key="c">{{ c }}</li>
+            </ul>
+
+            <div v-if="validation.errors.length" class="warning-banner" role="alert">
+              <span>These need fixing before saving:
+                <ul><li v-for="e in validation.errors" :key="e.path + e.message">{{ problemPlace(e.path) }}: {{ e.message }}</li></ul>
+              </span>
+            </div>
+            <div v-if="validation.warnings.length" class="alert-banner" role="note">
+              <span>Please check:
+                <ul><li v-for="w in validation.warnings" :key="w.path + w.message">{{ w.message }}</li></ul>
+              </span>
+            </div>
+
+            <details class="diff-details">
+              <summary>Show the changes to the data file</summary>
+              <div class="diff">
+                <div v-for="(hunk, h) in diffHunks" :key="h" class="diff-hunk">
+                  <div v-for="(line, k) in hunk" :key="k" class="diff-line" :class="{ add: line.type === '+', del: line.type === '-' }"><span class="diff-sign" aria-hidden="true">{{ line.type }}</span><span class="visually-hidden">{{ line.type === '+' ? 'Added: ' : line.type === '-' ? 'Removed: ' : '' }}</span>{{ line.text }}</div>
+                </div>
+              </div>
+            </details>
+
+            <div class="form-group">
+              <label for="commit-message" class="field-label">Description of the change</label>
+              <textarea id="commit-message" v-model="review.message" rows="5"></textarea>
+            </div>
+
+            <fieldset class="save-mode">
+              <legend class="field-label">How to save</legend>
+              <label class="radio-label"><input type="radio" value="pr" v-model="review.mode"> <span><strong>Open a pull request</strong> (recommended): another co-chair can check it before it goes live.</span></label>
+              <label class="radio-label"><input type="radio" value="commit" v-model="review.mode"> <span><strong>Save directly</strong> to {{ config.branch }}: the change goes live straight away.</span></label>
+            </fieldset>
+
+            <div v-if="review.error" class="warning-banner" role="alert"><span>Saving failed: {{ review.error }}</span></div>
+            <p v-if="!signedIn" class="muted">Sign in with GitHub to save. You can download the file instead.</p>
+            <p v-else-if="!canPush" class="muted">Your GitHub account can't save to this repository. You can download the file instead.</p>
+
+            <div class="form-buttons">
+              <button type="button" class="btn-download" @click="save"
+                      :disabled="review.saving || !validation.valid || !canPush || !review.message.trim()">
+                {{ review.saving ? 'Saving…' : review.mode === 'pr' ? 'Open pull request' : 'Save to ' + config.branch }}
+              </button>
+              <button type="button" class="btn-download btn-download-secondary" @click="download">Download JSON-LD</button>
+              <button type="button" class="btn-download btn-download-secondary" @click="closeReview">Keep editing</button>
+            </div>
+          </template>
+        </div>
+      </dialog>
+    </main>
+
+    <footer class="gs1-footer">
+      <p><strong>GS1 Architecture Group Liaisons</strong> &bull; Editor</p>
+      <p>&copy; GS1 AISBL &bull; <a href="./">Public list</a> &bull; <a href="https://github.com/DanielWilde2412/GS1_AG_Liaisons" target="_blank" rel="noopener">Source on GitHub</a></p>
+    </footer>
+
+  </div>
+
+  <script src="lib/vue.global.prod.js"></script>
+  <script type="module" src="js/editor.js"></script>
+</body>
+</html>

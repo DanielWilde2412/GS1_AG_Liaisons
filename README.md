@@ -2,7 +2,7 @@
 
 Lists the GS1 Architecture Group liaison for each GSMP work group. It will have a read-only viewer (`index.html`) and an editor for the AG co-chairs (`edit.html`). Both pages read one JSON-LD file, and every change to it is a Git commit.
 
-Status: phases 1 to 3 of the implementation plan are done (repository, data, validation, the viewer, and offline use). The editor comes next.
+Status: phases 1 to 4 of the implementation plan are done (repository, data, validation, the viewer, offline use, and the editor). The editor works against a mock GitHub; real GitHub sign-in (phase 5) comes next.
 
 ## Offline use and installing
 
@@ -25,6 +25,8 @@ node scripts/make-icons.js
 Then bump `VERSION` in `sw.js` (see below).
 
 The machine-readable content of this tool is the data: `data/liaisons.jsonld`, its context and schema, and the same JSON-LD embedded in the page. The icons carry none of it.
+
+### Updating the offline files
 
 **When you change any page, style or script file, bump `VERSION` in `sw.js`.** Otherwise people who have visited before keep the old files. A new file the page loads must also be added to `SHELL` in `sw.js`; `tests/sw.test.js` fails if one is missing.
 
@@ -54,6 +56,37 @@ node dev-server.mjs
 
 Then open http://localhost:8080/.
 
+## Editor
+
+`edit.html` is for the AG co-chairs. After signing in with GitHub, a co-chair can:
+
+- add, reassign, reorder and remove liaisons, and mark one as interim
+- add a work group (pasting its Community Room link fills in the details), edit it, reorder it, or mark it disbanded
+- add and rename people
+- see the recent change history
+
+Changes are kept in the browser tab, and survive the sign-in redirect, until saved. **Review and save** validates the data with `js/validate.js`, then shows the changes, a line diff and the commit message. Invalid data can't be saved. It saves as a pull request by default, or as a direct commit for someone with push access. If someone else changed the file in the meantime, nothing is saved: the editor offers to download your copy or to reload.
+
+The file is written in the same layout it was read in (2-space JSON, no trailing newline), so a diff shows only what changed.
+
+| File | What it is |
+| --- | --- |
+| `js/editing.js` | Editing logic: every change, the change summary, commit message, serialising and diff. No DOM, tested in Node |
+| `js/github.js` | Sign-in, reading the file and its history, and saving as a commit or pull request. Tested against the mock |
+| `js/config.js` | The repository, file, branch and sign-in addresses |
+| `js/editor.js` | The Vue 3 (Options API) component |
+| `dev/mock-github.js` | An in-memory stand-in for GitHub and the token exchange, for local testing only |
+
+### Trying the editor locally
+
+```
+node dev-server.mjs
+```
+
+Then open http://localhost:8080/edit.html?mock. `?mock` (only on localhost) points the editor at the mock GitHub in `dev-server.mjs`. **Sign in** then goes through the mock, as a co-chair called `mock-cochair`. Pull requests and commits go to the mock, which resets when the server restarts.
+
+The plan suggested Playwright browser tests. Instead, `tests/github.test.js` runs the sign-in, save, pull request and conflict paths against the mock through the real dev server, and the page itself was checked by hand in a browser against the mock (desktop and 375px phone width). This keeps the repo free of installed dependencies.
+
 ## Data
 
 | File | What it is |
@@ -79,7 +112,7 @@ node --test "tests/*.test.js"
 - ids and positions are unique
 - no one is listed twice in the same group with the same scope
 
-It also warns about a person who covers no group, or an active group with no liaison. Both checks run in GitHub Actions (`.github/workflows/validate.yml`) on every push and pull request. Later, the editor will use the same `js/validate.js` before each save.
+It also warns about a person who covers no group, or an active group with no liaison. Both checks run in GitHub Actions (`.github/workflows/validate.yml`) on every push and pull request. The editor uses the same `js/validate.js` before each save.
 
 `static-security-gate.yml` is the standard GS1 tool security gate.
 

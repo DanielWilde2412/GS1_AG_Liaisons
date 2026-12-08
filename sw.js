@@ -10,7 +10,7 @@
 // WHENEVER A SHELL FILE CHANGES, BUMP VERSION, so returning visitors get the
 // new files. tests/sw.test.js checks that SHELL lists every file the page loads.
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL_CACHE = `ag-liaisons-shell-${VERSION}`;
 const DATA_CACHE = 'ag-liaisons-data';
 
@@ -64,11 +64,16 @@ self.addEventListener('fetch', event => {
   if (DATA_FILES.includes(path)) {
     event.respondWith(networkFirst(req, new URL(path, scope).href));
   } else if (req.mode === 'navigate') {
-    // Any page address in scope (including ?view=…&q=…) is the viewer.
-    event.respondWith(cacheFirst(req, new URL('index.html', scope).href, true));
-  } else {
+    // The viewer's address, with or without ?view=…&q=…, is served offline.
+    // Other pages (the editor) need the network and are left to the browser.
+    if (path === '' || path === 'index.html') {
+      event.respondWith(cacheFirst(req, new URL('index.html', scope).href, true));
+    }
+  } else if (SHELL.includes(path)) {
     event.respondWith(cacheFirst(req, url.href.split('?')[0], false));
   }
+  // Anything else (editor scripts, mock API calls in development) goes
+  // straight to the network as if there were no service worker.
 });
 
 async function networkFirst(req, cacheKey) {
