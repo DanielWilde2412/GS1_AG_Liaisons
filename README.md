@@ -2,7 +2,17 @@
 
 Lists the GS1 Architecture Group liaison for each GSMP work group. It will have a read-only viewer (`index.html`) and an editor for the AG co-chairs (`edit.html`). Both pages read one JSON-LD file, and every change to it is a Git commit.
 
-Status: phases 1 and 2 of the implementation plan are done (repository, data, validation, and the viewer). The PWA (offline use) and the editor come next.
+Status: phases 1 to 3 of the implementation plan are done (repository, data, validation, the viewer, and offline use). The editor comes next.
+
+## Offline use and installing
+
+The viewer can be installed as an app from Chrome or Edge (the **Install app** button, or the install icon in the address bar). It keeps working with no network:
+
+- `sw.js` saves the page, styles, scripts and icons when it first runs.
+- The data is always fetched fresh when online, and each copy is saved. With no network, the saved copy is shown with a banner saying it may be out of date.
+- `manifest.webmanifest` gives the app its name, colours and icons (`assets/icon-192.png`, `assets/icon-512.png`, made from `assets/icon.svg`).
+
+**When you change any page, style or script file, bump `VERSION` in `sw.js`.** Otherwise people who have visited before keep the old files. A new file the page loads must also be added to `SHELL` in `sw.js`; `tests/sw.test.js` fails if one is missing.
 
 ## Viewer
 

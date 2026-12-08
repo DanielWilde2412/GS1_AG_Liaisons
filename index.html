@@ -7,6 +7,8 @@
   <meta name="description" content="The designated GS1 Architecture Group liaison for each GSMP work group.">
   <meta name="theme-color" content="#002C6C">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="alternate" type="application/ld+json" href="data/liaisons.jsonld" title="Dataset (JSON-LD)">
 
   <link rel="stylesheet" href="css/style.css">
@@ -25,6 +27,13 @@
         <div class="corp-right">
           <p id="strapline">The Global Language of Business</p>
           <div class="header-actions">
+            <button v-if="canInstall" v-cloak type="button" class="icon-btn" @click="install">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+              </svg>
+              <span>Install app</span>
+            </button>
             <button type="button" class="icon-btn" @click="print">
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="6 9 6 2 18 2 18 9"></polyline>
@@ -71,6 +80,11 @@
         </div>
 
         <template v-else>
+          <div v-if="fromCache" class="alert-banner offline-banner" role="status">
+            <span>You're offline, so this is the copy saved on this device (last updated {{ lastModified }}). It may be out of date.</span>
+            <button type="button" class="btn-close-alert" @click="load" aria-label="Try loading the latest list again">&#x21bb;</button>
+          </div>
+
           <div class="toolbar">
             <div class="form-group search-group">
               <label for="search" class="field-label">Search work groups and liaisons</label>

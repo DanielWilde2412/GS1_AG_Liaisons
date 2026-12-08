@@ -11,7 +11,14 @@ const VIEWS = ['groups', 'people'];
 // can't serve a stale copy for longer than that (no .htaccess cache rules).
 const cacheBucket = () => Math.floor(Date.now() / 300000);
 
-Vue.createApp({
+// Offline support (sw.js). Not available from file:// or on old browsers.
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch(() => { /* the page works without it */ });
+}
+
+// Chrome and Edge offer installation through this event; keep it for the Install button.
+let installPrompt = null;
+const app = Vue.createApp({
   data() {
     return {
       loading: true,
@@ -20,6 +27,8 @@ Vue.createApp({
       groups: [],
       view: 'groups',
       query: '',
+      fromCache: false,
+      canInstall: false,
     };
   },
 
@@ -66,6 +75,10 @@ Vue.createApp({
     if (VIEWS.includes(params.get('view'))) this.view = params.get('view');
     this.query = params.get('q') || '';
     this.load();
+    this.canInstall = installPrompt !== null;
+
+    // Back online after showing a saved copy: fetch the live list again.
+    window.addEventListener('online', () => { if (this.fromCache) this.load(); });
   },
 
   methods: {
@@ -79,11 +92,15 @@ Vue.createApp({
           fetch(`${CONTEXT_URL}?v=${v}`),
         ]);
         if (!dataRes.ok) throw new Error(`the data file returned HTTP ${dataRes.status}`);
+        this.fromCache = dataRes.headers.get('X-Served-From') === 'cache';
         this.dataset = await dataRes.json();
         this.groups = indexDataset(this.dataset).groups;
         if (contextRes.ok) this.embedJsonLd(withInlineContext(this.dataset, await contextRes.json()));
       } catch (e) {
-        this.error = `The liaison list could not be loaded: ${e.message}.`;
+        const reason = navigator.onLine === false || e instanceof TypeError
+          ? 'there is no network connection and no saved copy on this device'
+          : e.message;
+        this.error = `The liaison list could not be loaded: ${reason}.`;
       } finally {
         this.loading = false;
       }
@@ -129,5 +146,24 @@ Vue.createApp({
     print() {
       window.print();
     },
+
+    async install() {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      this.canInstall = false;
+    },
   },
-}).mount('#app');
+});
+const vm = app.mount('#app');
+
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  installPrompt = event;
+  vm.canInstall = true;
+});
+window.addEventListener('appinstalled', () => {
+  installPrompt = null;
+  vm.canInstall = false;
+});
