@@ -4,7 +4,7 @@
   "@type": "Dataset",
   "name": "GS1 Architecture Group Liaisons",
   "description": "Designated GS1 Architecture Group liaison for each GSMP work group, taking an ambassador role with an emphasis on the GS1 Architecture Principles.",
-  "dateModified": "2026-12-08",
+  "dateModified": "2026-12-09",
   "isBasedOn": "GS1 Architecture Group Liaisons, December 2026 (PDF), page 2",
   "people": [
     {
@@ -95,7 +95,8 @@
           "@type": "Role",
           "member": {
             "@id": "#eugen-sehorz"
-          }
+          },
+          "interim": true
         },
         {
           "@type": "Role",
