@@ -2,9 +2,9 @@
 // Vue 3 Options API, loaded from lib/vue.global.prod.js (global `Vue`).
 
 import { indexDataset, filterGroups, sectionsFor, byPerson, formatDate, withInlineContext } from './dataset.js';
+import { dataSources } from './source.js';
+import config from './config.js';
 
-const DATA_URL = 'data/liaisons.jsonld';
-const CONTEXT_URL = 'data/context.jsonld';
 const VIEWS = ['groups', 'people'];
 
 // Read-only fetches change their URL every 5 minutes, so browsers and proxies
@@ -29,6 +29,7 @@ const app = Vue.createApp({
       query: '',
       fromCache: false,
       canInstall: false,
+      dataUrl: 'data/liaisons.jsonld',
     };
   },
 
@@ -87,15 +88,29 @@ const app = Vue.createApp({
       this.error = '';
       try {
         const v = cacheBucket();
-        const [dataRes, contextRes] = await Promise.all([
-          fetch(`${DATA_URL}?v=${v}`),
-          fetch(`${CONTEXT_URL}?v=${v}`),
-        ]);
-        if (!dataRes.ok) throw new Error(`the data file returned HTTP ${dataRes.status}`);
-        this.fromCache = dataRes.headers.get('X-Served-From') === 'cache';
-        this.dataset = await dataRes.json();
-        this.groups = indexDataset(this.dataset).groups;
-        if (contextRes.ok) this.embedJsonLd(withInlineContext(this.dataset, await contextRes.json()));
+        const sources = dataSources(location, config);
+        let lastError;
+        for (const [i, source] of sources.entries()) {
+          try {
+            const [dataRes, contextRes] = await Promise.all([
+              fetch(`${source.data}?v=${v}`),
+              fetch(`${source.context}?v=${v}`).catch(() => null),
+            ]);
+            if (!dataRes.ok) throw new Error(`the data file returned HTTP ${dataRes.status}`);
+            const dataset = await dataRes.json();
+            // A saved copy, or the server's copy when GitHub couldn't be reached, may be out of date.
+            this.fromCache = dataRes.headers.get('X-Served-From') === 'cache' || i > 0;
+            this.dataset = dataset;
+            this.groups = indexDataset(dataset).groups;
+            this.pointDataLinksAt(source.data);
+            if (contextRes?.ok) this.embedJsonLd(withInlineContext(dataset, await contextRes.json()));
+            lastError = null;
+            break;
+          } catch (e) {
+            lastError = e;
+          }
+        }
+        if (lastError) throw lastError;
       } catch (e) {
         const reason = navigator.onLine === false || e instanceof TypeError
           ? 'there is no network connection and no saved copy on this device'
@@ -104,6 +119,13 @@ const app = Vue.createApp({
       } finally {
         this.loading = false;
       }
+    },
+
+    // The page's "Data (JSON-LD)" links point at the copy actually shown, so a
+    // download is never older than the list on screen.
+    pointDataLinksAt(url) {
+      this.dataUrl = url;
+      document.querySelector('link[rel="alternate"][type="application/ld+json"]')?.setAttribute('href', url);
     },
 
     // Machine-readable copy of the data for search engines and other tools.

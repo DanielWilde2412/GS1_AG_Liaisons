@@ -42,7 +42,7 @@
               </svg>
               <span>Print</span>
             </button>
-            <a href="data/liaisons.jsonld" class="icon-btn" style="text-decoration: none;" download>
+            <a :href="dataUrl" class="icon-btn" style="text-decoration: none;" download>
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="7 10 12 15 17 10"></polyline>
@@ -193,7 +193,7 @@
 
     <footer class="gs1-footer">
       <p><strong>GS1 Architecture Group Liaisons</strong><span v-cloak v-if="lastModified"> &bull; Last updated {{ lastModified }}</span></p>
-      <p>&copy; GS1 AISBL &bull; <a href="data/liaisons.jsonld">Data (JSON-LD)</a> &bull; <a href="https://github.com/DanielWilde2412/GS1_AG_Liaisons" target="_blank" rel="noopener">Source on GitHub</a></p>
+      <p>&copy; GS1 AISBL &bull; <a :href="dataUrl">Data (JSON-LD)</a> &bull; <a href="https://github.com/DanielWilde2412/GS1_AG_Liaisons/tree/main/archive" target="_blank" rel="noopener">Earlier versions</a> &bull; <a href="https://github.com/DanielWilde2412/GS1_AG_Liaisons" target="_blank" rel="noopener">Source on GitHub</a></p>
     </footer>
 
   </div>

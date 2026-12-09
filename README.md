@@ -1,8 +1,38 @@
 # GS1 Architecture Group Liaisons
 
-Lists the GS1 Architecture Group liaison for each GSMP work group. It will have a read-only viewer (`index.html`) and an editor for the AG co-chairs (`edit.html`). Both pages read one JSON-LD file, and every change to it is a Git commit.
+Lists the GS1 Architecture Group liaison for each GSMP work group. It has a read-only viewer (`index.html`) and an editor for the AG co-chairs (`edit.html`). Both pages read one JSON-LD file, and every change to it is a Git commit.
 
-Status: phases 1 to 4 of the implementation plan are done (repository, data, validation, the viewer, offline use, and the editor). Phase 5 (real GitHub sign-in) has its code in place; it needs the GitHub App set up and a first real save tested.
+- Viewer: https://gladesidemedia.com/GS1_AG_Liaisons/
+- Editor: https://gladesidemedia.com/GS1_AG_Liaisons/edit.html
+
+## For the AG co-chairs
+
+**Before the first time:** you need a GitHub account, and write access to this repository. Send your GitHub username to Dan Wilde, then accept the invitation GitHub emails you.
+
+**To change the list:**
+
+1. Open the editor and click **Sign in with GitHub**. The first time, GitHub asks you to authorise **GS1 AG Liaisons Editor**; click **Authorize**.
+2. Make your changes. You can:
+   - add, reassign, reorder or remove a liaison, add a scope, or tick **Interim**
+   - add a work group (paste its Community Room link and click **Fill in from link**), edit it, move it up or down, or mark it disbanded
+   - add or rename people on the **People** tab
+3. Click **Review and save**. Check the list of changes and the highlighted lines, and edit the description if you like.
+4. Choose how to save:
+   - **Open a pull request** (the default): the change waits for another co-chair or Dan to look at it and click **Merge** on GitHub.
+   - **Save directly**: the change goes straight in.
+5. After saving directly, or once a pull request is merged, the viewer shows the change within about 5 minutes.
+
+**Good to know:**
+
+- Your changes stay in the browser tab until you save, even if you sign in partway through. Closing the tab loses them.
+- If someone else saved while you were editing, nothing is overwritten. The editor offers to download your version, or to reload and start again from theirs.
+- The editor won't save anything that breaks the rules (for example a link that isn't `https://`); it says what to fix.
+- **History** shows recent changes and who made them. Every version is kept in Git, and there's a dated copy of each day's final version in [`archive/`](archive/).
+- If sign-in or saving isn't possible, **Download JSON-LD** saves your version as a file. Send it to Dan, who can load it with **Open local file** and save it.
+
+## Status
+
+Phases 1 to 5 of the implementation plan are done: repository, data, validation, the viewer, offline use, the editor, and GitHub sign-in. Phase 6 (publishing) is in progress.
 
 ## Offline use and installing
 
@@ -10,6 +40,12 @@ The viewer can be installed as an app from Chrome or Edge (the **Install app** b
 
 - `sw.js` saves the page, styles, scripts and icons when it first runs.
 - The data is always fetched fresh when online, and each copy is saved. With no network, the saved copy is shown with a banner saying it may be out of date.
+
+### Where the viewer reads the data
+
+`js/source.js` decides. On gladesidemedia.com the viewer reads `data/liaisons.jsonld` from GitHub (`raw.githubusercontent.com`, `main` branch), as the SST and GenSpec editors do. A co-chair's save therefore shows on the live viewer within about 5 minutes (GitHub's cache), with no upload. If GitHub can't be reached, it uses the copy on the server instead, with the "may be out of date" banner.
+
+On ref.gs1.org (any `gs1.org` address) and on localhost it reads only the page's own copy, because ref.gs1.org tools must not load anything from elsewhere at runtime. Add `?source=github` or `?source=local` to the address to try either.
 - `manifest.webmanifest` gives the app its name, colours and icons.
 
 ### App icons
@@ -43,6 +79,7 @@ The view and search are saved in the address, for example `?view=people&q=harris
 | File | What it is |
 | --- | --- |
 | `js/dataset.js` | Data logic: resolving people, grouping, search, the by-person list. No DOM, tested in Node |
+| `js/source.js` | Where the viewer reads the data from (GitHub or the server's copy) |
 | `js/viewer.js` | The Vue 3 (Options API) component |
 | `css/style.css`, `palette.css`, `base.css` | The shared GS1 house style. Don't edit these per tool |
 | `css/tool.css` | Styles for this tool only |
@@ -159,3 +196,21 @@ GITHUB_CLIENT_SECRET=...
 Run `node dev-server.mjs` and open http://localhost:8080/edit.html (exactly `localhost`, port 8080). The dev server answers `oauth-token.php` the same way the PHP script does (`dev/oauth-dev-handler.mjs`).
 
 To try saving without touching the live data, use a test branch: open http://localhost:8080/edit.html?branch=editor-test (the branch must exist on GitHub). The editor then reads, commits to and opens pull requests against that branch for this browser tab; the source line shows which branch is in use. `?branch=main` switches back. This only works on localhost.
+
+## Publishing
+
+The site is on gladesidemedia.com, in `GS1_AG_Liaisons/`, uploaded over the cPanel Web Disk like the other tools there. Because the viewer and editor read the data from GitHub, **saves by co-chairs need no upload**. Upload again only when pages, styles or scripts change (and bump `VERSION` in `sw.js` when they do).
+
+Upload: `index.html`, `edit.html`, `manifest.webmanifest`, `sw.js`, `oauth-token.php`, and the folders `css/`, `js/`, `lib/`, `assets/`, `data/`. The `data/` copy is only the fallback for when GitHub can't be reached, so refresh it when convenient.
+
+Never upload `.env.local`, `dev-server.mjs`, `dev/`, `tests/`, `scripts/`, `archive/` or `.github/`.
+
+One folder up, the server has `github-oauth-config-GS1_AG_Liaisons.php` holding this tool's GitHub App Client ID and secret (see "The secret" above). It is not in the repository.
+
+### Dated snapshots
+
+`.github/workflows/snapshot.yml` runs after the data changes on `main`. It checks the data, then copies it (with the context) to `archive/YYYY-MM-DD/`, dated by the commit, and commits that as `github-actions[bot]`. Several changes on one day keep that day's last version. It can also be run by hand from the Actions tab. Git history is still the full record.
+
+### Protecting `main`
+
+A ruleset on `main` blocks force-pushes and deleting the branch. It doesn't require pull requests or status checks, because that would stop the editor's **Save directly** option. Invalid data can't get in through the editor, which validates before saving, and `validate.yml` checks every push.

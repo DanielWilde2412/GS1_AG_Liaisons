@@ -375,7 +375,7 @@
             <fieldset class="save-mode">
               <legend class="field-label">How to save</legend>
               <label class="radio-label"><input type="radio" value="pr" v-model="review.mode"> <span><strong>Open a pull request</strong> (recommended): another co-chair can check it before it goes live.</span></label>
-              <label class="radio-label"><input type="radio" value="commit" v-model="review.mode"> <span><strong>Save directly</strong> to {{ config.branch }}: the change goes live straight away.</span></label>
+              <label class="radio-label"><input type="radio" value="commit" v-model="review.mode"> <span><strong>Save directly</strong> to {{ config.branch }}: the change is live on the viewer within about 5 minutes.</span></label>
             </fieldset>
 
             <div v-if="review.error" class="warning-banner" role="alert"><span>Saving failed: {{ review.error }}</span></div>

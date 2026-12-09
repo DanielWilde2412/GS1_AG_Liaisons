@@ -1,0 +1,60 @@
+name: Dated snapshot
+# After the data changes on main, keep a copy of it in archive/YYYY-MM-DD/,
+# dated by the commit (UTC). Several changes on one day keep the day's last
+# version. The context goes alongside, so each snapshot stands on its own.
+# Git history remains the full record; these are the readable dated versions.
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'data/liaisons.jsonld', 'data/context.jsonld' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Only valid data is archived.
+      - name: Check the data
+        run: node scripts/check-data.js
+
+      - name: Copy the data into archive/<date>/
+        id: copy
+        run: |
+          DAY=$(git log -1 --format=%cs -- data/liaisons.jsonld data/context.jsonld)
+          DIR="archive/$DAY"
+          mkdir -p "$DIR"
+          cp data/liaisons.jsonld data/context.jsonld "$DIR/"
+          if git diff --quiet && [ -z "$(git status --porcelain archive)" ]; then
+            echo "Snapshot for $DAY is already up to date."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "day=$DAY" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit the snapshot
+        if: steps.copy.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add archive
+          git commit -m "Snapshot of the liaisons data for ${{ steps.copy.outputs.day }}"
+          # Someone may have saved again meanwhile: replay on top and retry.
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1

@@ -3,14 +3,15 @@
 // - The app shell (page, styles, scripts, icons) is cached when the worker
 //   installs, and served from that cache.
 // - The data is fetched from the network first, so readers always get the
-//   latest list when online. Each good response is also saved, and that saved
+//   latest list when online. That covers the page's own copy and the copy on
+//   GitHub (raw.githubusercontent.com, see js/source.js). Each good response is also saved, and that saved
 //   copy is used when the network fails, marked with an X-Served-From: cache
 //   header so the page can say it is showing a saved copy.
 //
 // WHENEVER A SHELL FILE CHANGES, BUMP VERSION, so returning visitors get the
 // new files. tests/sw.test.js checks that SHELL lists every file the page loads.
 
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SHELL_CACHE = `ag-liaisons-shell-${VERSION}`;
 const DATA_CACHE = 'ag-liaisons-data';
 
@@ -25,6 +26,8 @@ const SHELL = [
   'lib/vue.global.prod.js',
   'js/viewer.js',
   'js/dataset.js',
+  'js/source.js',
+  'js/config.js',
   'assets/gs1logo.png',
   'assets/icon.svg',
   'assets/icon-192.png',
@@ -32,6 +35,7 @@ const SHELL = [
 ];
 
 const DATA_FILES = ['data/liaisons.jsonld', 'data/context.jsonld'];
+const GITHUB_RAW = 'https://raw.githubusercontent.com';
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -55,6 +59,13 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.origin === GITHUB_RAW) {
+    // The data read from GitHub: saved like the page's own copy, keyed without ?v=.
+    if (DATA_FILES.some(f => url.pathname.endsWith('/' + f))) {
+      event.respondWith(networkFirst(req, url.origin + url.pathname));
+    }
+    return;
+  }
   if (url.origin !== self.location.origin) return;
 
   const scope = new URL(self.registration.scope);
