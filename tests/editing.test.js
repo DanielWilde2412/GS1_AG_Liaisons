@@ -197,6 +197,24 @@ test('changing scope or interim is described as such, not as remove and add', ()
   valid(d);
 });
 
+// Wording found in the first real saves (9 December 2026): it read
+// "Eugen Sehorz (interim) now interim" and 'scope changed from "none" to "…"'.
+test('becoming interim, and adding or removing a scope, read naturally', () => {
+  const G = 'Identification/Automatic Identification Data Capture (ID/AIDC) SMG';
+  let d = fresh();
+  E.updateLiaison(d, '#id-aidc-smg', 0, '#eugen-sehorz', { interim: true });
+  assert.deepEqual(E.describeChanges(seed, d), [`${G}: Eugen Sehorz now interim`]);
+
+  d = fresh();
+  E.updateLiaison(d, '#id-aidc-smg', 0, '#eugen-sehorz', { scope: 'AIDC sub-team', interim: true });
+  assert.deepEqual(E.describeChanges(seed, d), [`${G}: Eugen Sehorz scope set to "AIDC sub-team", now interim`]);
+
+  d = fresh();
+  E.updateLiaison(d, '#id-aidc-smg', 1, '#peta-ding', {});
+  assert.deepEqual(E.describeChanges(seed, d), [`${G}: Peta Ding scope "GS1 Identification Standard sub-team" removed`]);
+  valid(d);
+});
+
 test('remove and reorder liaisons', () => {
   const d = fresh();
   E.moveLiaison(d, '#web-technology-smg', 1, -1);

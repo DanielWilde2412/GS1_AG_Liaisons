@@ -247,6 +247,8 @@ function liaisonPhrase(data, l) {
   return bits.length ? `${name} (${bits.join(', ')})` : name;
 }
 
+const interimChange = l => (l.interim ? 'now interim' : 'no longer interim');
+
 // Plain-language list of what changed between two versions of the dataset,
 // for example "Web Technology SMG: added Terry Burton".
 export function describeChanges(before, after) {
@@ -290,7 +292,8 @@ export function describeChanges(before, after) {
       if (oldKeys.has(key(l))) {
         const prev = old.liaisons.find(o => key(o) === key(l));
         if (!!prev.interim !== !!l.interim) {
-          out.push(`${label}: ${liaisonPhrase(after, l)} ${l.interim ? 'now interim' : 'no longer interim'}`);
+          // Name and scope only: "(interim)" here would read "X (interim) now interim".
+          out.push(`${label}: ${liaisonPhrase(after, { ...l, interim: false })} ${interimChange(l)}`);
         }
         continue;
       }
@@ -298,7 +301,11 @@ export function describeChanges(before, after) {
       const prev = oldByPerson.get(l.member['@id']);
       if (prev && !newKeys.has(key(prev)) && !handled.has(key(prev))) {
         handled.add(key(prev));
-        out.push(`${label}: ${liaisonPhrase(after, l).replace(/ \(.*\)$/, '')} scope changed from "${prev.scope || 'none'}" to "${l.scope || 'none'}"`);
+        const name = findPerson(after, l.member['@id'])?.name || l.member['@id'];
+        const scope = !prev.scope ? `scope set to "${l.scope}"`
+          : !l.scope ? `scope "${prev.scope}" removed`
+          : `scope changed from "${prev.scope}" to "${l.scope}"`;
+        out.push(`${label}: ${name} ${scope}${!!prev.interim !== !!l.interim ? `, ${interimChange(l)}` : ''}`);
         continue;
       }
       out.push(`${label}: added ${liaisonPhrase(after, l)}`);
