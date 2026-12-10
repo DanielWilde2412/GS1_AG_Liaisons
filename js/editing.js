@@ -97,22 +97,37 @@ export function removePerson(data, id) {
 
 // ---------- work groups ----------
 
-// Reads what it can from a pasted Community Room address, for example
-// https://xchange.gs1.org/cr/gsmp/smg/gsmpwtsmg -> SMG and the address itself.
+// Each group's main link is its panel on the public gs1.org work groups page,
+// addressed by the panel's id, for example #EDI. Opened fresh, the page
+// scrolls to that panel and expands it.
+export const WORK_GROUPS_PAGE = 'https://www.gs1.org/standards/development-work-groups';
+
+// Reads what it can from a pasted address:
+//   gs1.org work groups page with #id  -> { url }            (the main link)
+//   Community Room on xchange.gs1.org  -> { communityRoom, groupType }
+//   any other https gs1.org address    -> { url }
 export function parseGroupLink(text) {
   let url;
   try { url = new URL(String(text).trim()); } catch { return null; }
   const m = /^\/cr\/gsmp\/(smg|mswg)\/([a-z0-9-]+)\/?$/i.exec(url.pathname);
   if (url.hostname === 'xchange.gs1.org' && m) {
-    return { url: `https://xchange.gs1.org/cr/gsmp/${m[1].toLowerCase()}/${m[2]}`, groupType: m[1].toUpperCase() };
+    return { communityRoom: `https://xchange.gs1.org/cr/gsmp/${m[1].toLowerCase()}/${m[2]}`, groupType: m[1].toUpperCase() };
   }
-  if (/(^|\.)gs1\.org$/.test(url.hostname) && url.protocol === 'https:') return { url: url.href };
-  return null;
+  if (!/(^|\.)gs1\.org$/.test(url.hostname) || url.protocol !== 'https:') return null;
+  if (/^\/standards\/development-work-groups\/?$/.test(url.pathname) && url.hash.length > 1) {
+    return { url: WORK_GROUPS_PAGE + url.hash };
+  }
+  return { url: url.href };
+}
+
+// schema.org type for an extra link: a PDF is a DigitalDocument, anything else a WebPage.
+export function linkType(url) {
+  return /\.pdf($|[?#])/i.test(url) ? 'DigitalDocument' : 'WebPage';
 }
 
 function cleanLinks(links) {
   return (links || [])
-    .map(l => ({ '@type': 'DigitalDocument', name: clean(l.name), url: clean(l.url) }))
+    .map(l => ({ '@type': linkType(clean(l.url)), name: clean(l.name), url: clean(l.url) }))
     .filter(l => l.name || l.url);
 }
 
@@ -125,8 +140,8 @@ function applyGroupFields(g, f) {
   if (!name) throw new EditError('Enter the work group’s official name.');
   if (!GROUP_TYPES.includes(f.groupType)) throw new EditError('Choose the group type.');
   const url = clean(f.url);
-  if (!url) throw new EditError('Enter the group’s Community Room link.');
-  if (!isWebAddress(url)) throw new EditError('The Community Room link must be a full web address starting with https://');
+  if (!url) throw new EditError('Enter the group’s link on the gs1.org work groups page.');
+  if (!isWebAddress(url)) throw new EditError('The gs1.org link must be a full web address starting with https://');
   const links = cleanLinks(f.links);
   for (const l of links) {
     if (!l.name || !l.url) throw new EditError('Each extra link needs both a name and an address.');
@@ -278,7 +293,7 @@ export function describeChanges(before, after) {
     if (groupLabel(old) !== label) out.push(`${groupLabel(old)}: short name changed to ${label}`);
     if (old.name !== g.name) out.push(`${label}: official name changed to ${g.name}`);
     if (old.groupType !== g.groupType) out.push(`${label}: type changed from ${old.groupType} to ${g.groupType}`);
-    if (old.url !== g.url) out.push(`${label}: Community Room link changed`);
+    if (old.url !== g.url) out.push(`${label}: gs1.org link changed`);
     if (!sameJson(old.subjectOf || [], g.subjectOf || [])) out.push(`${label}: other links changed`);
     if ((old.note || '') !== (g.note || '')) out.push(g.note ? `${label}: note ${old.note ? 'changed' : 'added'}` : `${label}: note removed`);
     if (old.position !== g.position) reordered = true;
@@ -403,7 +418,7 @@ export function lineDiff(beforeText, afterText, context = 2) {
 // "/workGroups/6/subjectOf/0/url" -> "GS1 EDI SMG, link 1 address", for
 // showing validation problems to co-chairs in plain words.
 const FIELD_NAMES = {
-  url: 'Community Room link', name: 'official name', alternateName: 'short name', groupType: 'type',
+  url: 'gs1.org link', name: 'official name', alternateName: 'short name', groupType: 'type',
   status: 'status', position: 'position', note: 'note', scope: 'scope', interim: 'interim', startDate: 'start date',
   dateModified: 'last-updated date', '@id': 'id',
 };

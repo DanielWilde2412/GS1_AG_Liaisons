@@ -81,25 +81,51 @@ test('a person who is still a liaison cannot be removed, and the message says wh
 
 // ---------- work groups ----------
 
-test('add a work group from a pasted Community Room link', () => {
+test('add a work group from pasted gs1.org and Community Room links', () => {
   const d = fresh();
-  const link = E.parseGroupLink('https://xchange.gs1.org/cr/gsmp/mswg/gsmpnewmswg/');
-  assert.deepEqual(link, { url: 'https://xchange.gs1.org/cr/gsmp/mswg/gsmpnewmswg', groupType: 'MSWG' });
-  const id = E.addGroup(d, { ...link, name: 'GSMP New Topic MSWG', alternateName: 'New Topic MSWG',
-    links: [{ name: 'Charter', url: 'https://www.gs1.org/charter.pdf' }] });
+  const page = E.parseGroupLink('https://gs1.org/standards/development-work-groups/#NEW');
+  assert.deepEqual(page, { url: 'https://www.gs1.org/standards/development-work-groups#NEW' });
+  const room = E.parseGroupLink('https://xchange.gs1.org/cr/gsmp/mswg/gsmpnewmswg/');
+  assert.deepEqual(room, { communityRoom: 'https://xchange.gs1.org/cr/gsmp/mswg/gsmpnewmswg', groupType: 'MSWG' });
+  const id = E.addGroup(d, { url: page.url, groupType: room.groupType, name: 'GSMP New Topic MSWG', alternateName: 'New Topic MSWG',
+    links: [{ name: 'Community Room', url: room.communityRoom }, { name: 'Charter', url: 'https://www.gs1.org/charter.pdf' }] });
   const g = E.findGroup(d, id);
   assert.equal(id, '#new-topic-mswg');
   assert.equal(g.position, 13);
   assert.deepEqual(Object.keys(g), ['@id', '@type', 'groupType', 'name', 'alternateName', 'url', 'subjectOf', 'status', 'position', 'liaisons']);
+  // A web page and a PDF get their own schema.org types.
+  assert.deepEqual(g.subjectOf.map(l => l['@type']), ['WebPage', 'DigitalDocument']);
   valid(d);
   assert.deepEqual(E.describeChanges(seed, d), ['Added work group New Topic MSWG (MSWG)']);
 });
 
-test('parseGroupLink rejects other sites and keeps gs1.org links', () => {
+test('parseGroupLink rejects other sites and keeps other gs1.org links', () => {
   assert.equal(E.parseGroupLink('https://example.com/cr/gsmp/smg/x'), null);
   assert.equal(E.parseGroupLink('not a link'), null);
+  assert.equal(E.parseGroupLink('http://www.gs1.org/standards/development-work-groups#EDI'), null);
   assert.deepEqual(E.parseGroupLink('https://www.gs1.org/standards/development-work-groups'),
     { url: 'https://www.gs1.org/standards/development-work-groups' });
+  assert.deepEqual(E.parseGroupLink(' https://www.gs1.org/standards/development-work-groups#TRACE_EVENT '),
+    { url: 'https://www.gs1.org/standards/development-work-groups#TRACE_EVENT' });
+});
+
+test('every group links to its panel on the gs1.org work groups page, and keeps its Community Room', () => {
+  for (const g of seed.workGroups) {
+    assert.match(g.url, /^https:\/\/www\.gs1\.org\/standards\/development-work-groups#[A-Za-z_]+$/, g['@id']);
+    assert.equal(g.subjectOf[0].name, 'Community Room', g['@id']);
+    assert.match(g.subjectOf[0].url, /^https:\/\/xchange\.gs1\.org\/cr\/gsmp\/(smg|mswg)\//, g['@id']);
+    assert.equal(g.subjectOf[0]['@type'], 'WebPage');
+  }
+  assert.equal(new Set(seed.workGroups.map(g => g.url)).size, seed.workGroups.length, 'each group has its own anchor');
+});
+
+test('editing a group keeps the types of its extra links', () => {
+  const d = fresh();
+  const g = E.findGroup(d, '#edi-smg');
+  E.updateGroup(d, '#edi-smg', { groupType: g.groupType, name: g.name, alternateName: g.alternateName, url: g.url,
+    links: g.subjectOf.map(l => ({ name: l.name, url: l.url })) });
+  assert.deepEqual(E.describeChanges(seed, d), []);
+  assert.deepEqual(E.findGroup(d, '#edi-smg').subjectOf, E.findGroup(seed, '#edi-smg').subjectOf);
 });
 
 test('a group needs a name, a known type and https links; the short name defaults to the official name', () => {
@@ -107,7 +133,7 @@ test('a group needs a name, a known type and https links; the short name default
   const url = 'https://xchange.gs1.org/cr/gsmp/smg/x';
   assert.throws(() => E.addGroup(d, { groupType: 'SMG', name: '', url }), /official name/);
   assert.throws(() => E.addGroup(d, { groupType: 'WG', name: 'X', url }), /type/);
-  assert.throws(() => E.addGroup(d, { groupType: 'SMG', name: 'X', url: '' }), /Community Room link/);
+  assert.throws(() => E.addGroup(d, { groupType: 'SMG', name: 'X', url: '' }), /gs1.org work groups page/);
   assert.throws(() => E.addGroup(d, { groupType: 'SMG', name: 'X', url: 'http://example.org' }), /starting with https/);
   assert.throws(() => E.addGroup(d, { groupType: 'SMG', name: 'X', url, links: [{ name: 'Charter', url: '' }] }), /both a name and an address/);
   assert.throws(() => E.addGroup(d, { groupType: 'SMG', name: 'X', url, links: [{ name: 'Charter', url: 'ftp://x' }] }), /“Charter” must be/);
@@ -255,7 +281,7 @@ test('lineDiff shows changed lines with context, in hunks', () => {
 });
 
 test('describeProblemPath names the group, person and field in plain words', () => {
-  assert.equal(E.describeProblemPath(seed, '/workGroups/6/url'), 'GS1 EDI SMG, Community Room link');
+  assert.equal(E.describeProblemPath(seed, '/workGroups/6/url'), 'GS1 EDI SMG, gs1.org link');
   assert.equal(E.describeProblemPath(seed, '/workGroups/6/subjectOf/0/url'), 'GS1 EDI SMG, link 1 address');
   assert.equal(E.describeProblemPath(seed, '/workGroups/9/liaisons/1/scope'), 'Circularity/DPP MSWG, liaison Mark Harrison, scope');
   assert.equal(E.describeProblemPath(seed, '/workGroups/9/liaisons/1/member/@id'), 'Circularity/DPP MSWG, liaison Mark Harrison');

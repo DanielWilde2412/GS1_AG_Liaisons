@@ -11,7 +11,7 @@
 // WHENEVER A SHELL FILE CHANGES, BUMP VERSION, so returning visitors get the
 // new files. tests/sw.test.js checks that SHELL lists every file the page loads.
 
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SHELL_CACHE = `ag-liaisons-shell-${VERSION}`;
 const DATA_CACHE = 'ag-liaisons-data';
 

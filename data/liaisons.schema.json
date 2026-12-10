@@ -56,7 +56,7 @@
       "required": ["@type", "name", "url"],
       "additionalProperties": false,
       "properties": {
-        "@type": { "const": "DigitalDocument" },
+        "@type": { "enum": ["DigitalDocument", "WebPage"] },
         "name": { "$ref": "#/$defs/text" },
         "url": { "$ref": "#/$defs/httpsUrl" }
       }

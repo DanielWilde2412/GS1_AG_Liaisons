@@ -115,9 +115,9 @@
           <form v-if="editingGroup === 'new'" class="gs1-card group-form" @submit.prevent="saveGroup" aria-labelledby="gf-heading-new">
             <h3 id="gf-heading-new" class="card-heading">New work group</h3>
             <div class="form-group">
-              <label for="gf-pasted" class="field-label">Community Room or gs1.org link (optional)</label>
+              <label for="gf-pasted" class="field-label">Paste a gs1.org or Community Room link (optional)</label>
               <div class="inline-fields">
-                <input id="gf-pasted" type="text" v-model="groupForm.pasted" placeholder="https://xchange.gs1.org/cr/gsmp/mswg/…" autocomplete="off">
+                <input id="gf-pasted" type="text" v-model="groupForm.pasted" placeholder="https://www.gs1.org/standards/development-work-groups#… or https://xchange.gs1.org/cr/gsmp/…" autocomplete="off">
                 <button type="button" class="icon-btn" @click="usePastedLink" :disabled="!groupForm.pasted.trim()">Fill in from link</button>
               </div>
             </div>
@@ -131,8 +131,9 @@
                 </select>
               </div>
               <div class="form-group">
-                <label for="gf-url" class="field-label">Community Room link</label>
-                <input id="gf-url" type="text" v-model="groupForm.url" placeholder="https://xchange.gs1.org/cr/gsmp/…">
+                <label for="gf-url" class="field-label">Link on the gs1.org work groups page</label>
+                <input id="gf-url" type="text" v-model="groupForm.url" placeholder="https://www.gs1.org/standards/development-work-groups#…" aria-describedby="gf-url-hint">
+                <small id="gf-url-hint" class="muted">The group's panel on <a href="https://www.gs1.org/standards/development-work-groups" target="_blank" rel="noopener">gs1.org work groups</a>, ending in its id, e.g. #EDI. To find the id: right-click the group's heading there, choose Inspect, and copy the value after <code>#</code> in <code>data-target</code>.</small>
               </div>
               <div class="form-group">
                 <label for="gf-name" class="field-label">Official name (as on gs1.org)</label>
@@ -172,7 +173,7 @@
                   <h3 class="card-heading" :id="'gh-' + g['@id'].slice(1)">{{ g.alternateName || g.name }}</h3>
                   <span v-if="g.name !== g.alternateName" class="group-official">{{ g.name }}</span>
                   <span class="group-links">
-                    <a v-if="g.url" :href="g.url" target="_blank" rel="noopener">Community Room</a>
+                    <a v-if="g.url" :href="g.url" target="_blank" rel="noopener">gs1.org</a>
                     <a v-for="link in g.subjectOf || []" :key="link.url" :href="link.url" target="_blank" rel="noopener">{{ link.name }}</a>
                   </span>
                   <span v-if="g.note" class="group-note">{{ g.note }}</span>
@@ -196,8 +197,9 @@
                     </select>
                   </div>
                   <div class="form-group">
-                    <label for="gf-url" class="field-label">Community Room link</label>
-                    <input id="gf-url" type="text" v-model="groupForm.url">
+                    <label for="gf-url" class="field-label">Link on the gs1.org work groups page</label>
+                    <input id="gf-url" type="text" v-model="groupForm.url" aria-describedby="gf-url-hint">
+                    <small id="gf-url-hint" class="muted">The group's panel on <a href="https://www.gs1.org/standards/development-work-groups" target="_blank" rel="noopener">gs1.org work groups</a>, ending in its id, e.g. #EDI. To find the id: right-click the group's heading there, choose Inspect, and copy the value after <code>#</code> in <code>data-target</code>.</small>
                   </div>
                   <div class="form-group">
                     <label for="gf-name" class="field-label">Official name (as on gs1.org)</label>

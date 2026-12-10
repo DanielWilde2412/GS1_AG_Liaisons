@@ -14,7 +14,7 @@ Lists the GS1 Architecture Group liaison for each GSMP work group. It has a read
 1. Open the editor and click **Sign in with GitHub**. The first time, GitHub asks you to authorise **GS1 AG Liaisons Editor**; click **Authorize**.
 2. Make your changes. You can:
    - add, reassign, reorder or remove a liaison, add a scope, or tick **Interim**
-   - add a work group (paste its Community Room link and click **Fill in from link**), edit it, move it up or down, or mark it disbanded
+   - add a work group (paste its link on the [gs1.org work groups page](https://www.gs1.org/standards/development-work-groups) and its Community Room link, clicking **Fill in from link** after each), edit it, move it up or down, or mark it disbanded
    - add or rename people on the **People** tab
 3. Click **Review and save**. Check the list of changes and the highlighted lines, and edit the description if you like.
 4. Choose how to save:
@@ -68,7 +68,7 @@ The machine-readable content of this tool is the data: `data/liaisons.jsonld`, i
 
 ## Viewer
 
-`index.html` lists the work groups under SMG and MSWG headings, each with its AG liaison(s). It links to each group's Community Room and charter. It also has:
+`index.html` lists the work groups under SMG and MSWG headings, each with its AG liaison(s). Each group's name links to its panel on the [gs1.org work groups page](https://www.gs1.org/standards/development-work-groups) (for example `#EDI`), and its Community Room and charter are listed under it. It also has:
 
 - a search box that matches group names, people, scopes and "interim"
 - a **By liaison** tab listing each person and the groups they cover
@@ -98,7 +98,7 @@ Then open http://localhost:8080/.
 `edit.html` is for the AG co-chairs. After signing in with GitHub, a co-chair can:
 
 - add, reassign, reorder and remove liaisons, and mark one as interim
-- add a work group (pasting its Community Room link fills in the details), edit it, reorder it, or mark it disbanded
+- add a work group (pasting its gs1.org or Community Room link fills in the details), edit it, reorder it, or mark it disbanded
 - add and rename people
 - see the recent change history
 

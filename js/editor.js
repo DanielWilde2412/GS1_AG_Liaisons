@@ -235,13 +235,21 @@ Vue.createApp({
     },
     cancelGroup() { this.editingGroup = null; },
     usePastedLink() {
-      const parsed = E.parseGroupLink(this.groupForm.pasted);
+      const f = this.groupForm;
+      const parsed = E.parseGroupLink(f.pasted);
       if (!parsed) { this.flash('error', 'That doesn’t look like a gs1.org or xchange.gs1.org address.'); return; }
-      this.groupForm.url = parsed.url;
-      if (parsed.groupType) this.groupForm.groupType = parsed.groupType;
-      this.flash('info', parsed.groupType
-        ? `Filled in the Community Room link and type (${parsed.groupType}). Add the group’s name from the gs1.org work groups page.`
-        : 'Filled in the link. Add the group’s name and type.');
+      if (parsed.communityRoom) {
+        // The Community Room is kept as the first extra link.
+        const room = f.links.find(l => l.name.trim().toLowerCase() === 'community room');
+        if (room) room.url = parsed.communityRoom;
+        else f.links.unshift({ name: 'Community Room', url: parsed.communityRoom });
+        f.groupType = parsed.groupType;
+        this.flash('info', `Added the Community Room link and set the type (${parsed.groupType}). Now paste the group’s link on the gs1.org work groups page.`);
+      } else {
+        f.url = parsed.url;
+        this.flash('info', 'Filled in the gs1.org link. Add the Community Room link the same way, then the group’s name and type.');
+      }
+      f.pasted = '';
     },
     addLink() { this.groupForm.links.push({ name: '', url: '' }); },
     removeLink(i) { this.groupForm.links.splice(i, 1); },

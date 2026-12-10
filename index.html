@@ -124,7 +124,7 @@
                   <tbody>
                     <tr v-for="g in section.groups" :key="g.id">
                       <th scope="row" class="group-cell">
-                        <a :href="g.url" target="_blank" rel="noopener" class="group-link">{{ g.label }}<span class="visually-hidden"> (Community Room, opens in a new tab)</span></a>
+                        <a :href="g.url" target="_blank" rel="noopener" class="group-link">{{ g.label }}<span class="visually-hidden"> (on the GS1 work groups page, opens in a new tab)</span></a>
                         <span v-if="g.name !== g.label" class="group-official">{{ g.name }}</span>
                         <span v-if="g.links.length" class="group-links">
                           <a v-for="link in g.links" :key="link.url" :href="link.url" target="_blank" rel="noopener">{{ link.name }}<span class="visually-hidden"> for {{ g.label }} (opens in a new tab)</span></a>
