@@ -4,7 +4,7 @@
   "@type": "Dataset",
   "name": "GS1 Architecture Group Liaisons",
   "description": "Designated GS1 Architecture Group liaison for each GSMP work group, taking an ambassador role with an emphasis on the GS1 Architecture Principles.",
-  "dateModified": "2026-12-08",
+  "dateModified": "2026-12-10",
   "isBasedOn": "GS1 Architecture Group Liaisons, December 2026 (PDF), page 2",
   "people": [
     {
@@ -80,14 +80,7 @@
       "groupType": "SMG",
       "name": "GSMP Identification and Automatic Identification & Data Capture (ID AIDC)",
       "alternateName": "Identification/Automatic Identification Data Capture (ID/AIDC) SMG",
-      "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmpidsmg",
-      "subjectOf": [
-        {
-          "@type": "DigitalDocument",
-          "name": "Charter",
-          "url": "https://www.gs1.org/sites/gs1/files/docs/gsmp/smg-id-aidc-gsmp_identification_smg_charter-2023-10.pdf"
-        }
-      ],
+      "url": "https://www.gs1.org/standards/development-work-groups#ID",
       "status": "active",
       "position": 1,
       "liaisons": [
