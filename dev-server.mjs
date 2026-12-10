@@ -39,11 +39,15 @@ const TYPES = {
 // Never serve secrets or server code as files, even locally.
 const BLOCKED = /[\\/](\.(git|claude)|\.env[^\\/]*|[^\\/]*\.php)([\\/]|$)/i;
 
-/** tokenOptions go to createTokenHandler (tests pass a fake env and fetch). */
-export function createServer({ tokenOptions } = {}) {
+/**
+ * tokenOptions go to createTokenHandler (tests pass a fake env and fetch).
+ * seedText is the pretend GitHub's starting data file (tests pass a fixed copy);
+ * by default it is this folder's data/liaisons.jsonld.
+ */
+export function createServer({ tokenOptions, seedText } = {}) {
   const handleToken = createTokenHandler(tokenOptions);
   const mock = createMockGitHub({
-    seedText: fs.readFileSync(path.join(root, 'data', 'liaisons.jsonld'), 'utf8'),
+    seedText: seedText ?? fs.readFileSync(path.join(root, 'data', 'liaisons.jsonld'), 'utf8'),
     owner: 'DanielWilde2412',
     repo: 'GS1_AG_Liaisons',
     path: 'data/liaisons.jsonld',

@@ -1,0 +1,475 @@
+{
+  "@context": "context.jsonld",
+  "@id": "https://ref.gs1.org/architecture/gsmp-liaisons/",
+  "@type": "Dataset",
+  "name": "GS1 Architecture Group Liaisons",
+  "description": "Designated GS1 Architecture Group liaison for each GSMP work group, taking an ambassador role with an emphasis on the GS1 Architecture Principles.",
+  "dateModified": "2026-12-10",
+  "isBasedOn": "GS1 Architecture Group Liaisons, December 2026 (PDF), page 2",
+  "people": [
+    {
+      "@id": "#eugen-sehorz",
+      "@type": "Person",
+      "name": "Eugen Sehorz"
+    },
+    {
+      "@id": "#peta-ding",
+      "@type": "Person",
+      "name": "Peta Ding"
+    },
+    {
+      "@id": "#natalia-casas",
+      "@type": "Person",
+      "name": "Natalia Casas"
+    },
+    {
+      "@id": "#mark-harrison",
+      "@type": "Person",
+      "name": "Mark Harrison"
+    },
+    {
+      "@id": "#steven-keddie",
+      "@type": "Person",
+      "name": "Steven Keddie"
+    },
+    {
+      "@id": "#elsa-braz",
+      "@type": "Person",
+      "name": "Elsa Braz"
+    },
+    {
+      "@id": "#elizabeth-waldorf",
+      "@type": "Person",
+      "name": "Elizabeth Waldorf"
+    },
+    {
+      "@id": "#tom-eric-schmidt",
+      "@type": "Person",
+      "name": "Tom Eric Schmidt"
+    },
+    {
+      "@id": "#terry-burton",
+      "@type": "Person",
+      "name": "Terry Burton"
+    },
+    {
+      "@id": "#piergiorgio-licciardello",
+      "@type": "Person",
+      "name": "Piergiorgio Licciardello"
+    },
+    {
+      "@id": "#staffan-olsson",
+      "@type": "Person",
+      "name": "Staffan Olsson"
+    },
+    {
+      "@id": "#shekhar-nambi",
+      "@type": "Person",
+      "name": "Shekhar Nambi"
+    },
+    {
+      "@id": "#ralph-troeger",
+      "@type": "Person",
+      "name": "Ralph Troeger"
+    }
+  ],
+  "workGroups": [
+    {
+      "@id": "#id-aidc-smg",
+      "@type": "Organization",
+      "groupType": "SMG",
+      "name": "GSMP Identification and Automatic Identification & Data Capture (ID AIDC)",
+      "alternateName": "Identification/Automatic Identification Data Capture (ID/AIDC) SMG",
+      "url": "https://www.gs1.org/standards/development-work-groups#ID",
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmpidsmg"
+        },
+        {
+          "@type": "DigitalDocument",
+          "name": "Charter",
+          "url": "https://www.gs1.org/sites/gs1/files/docs/gsmp/smg-id-aidc-gsmp_identification_smg_charter-2023-10.pdf"
+        }
+      ],
+      "status": "active",
+      "position": 1,
+      "liaisons": [
+        {
+          "@type": "Role",
+          "member": {
+            "@id": "#eugen-sehorz"
+          }
+        },
+        {
+          "@type": "Role",
+          "member": {
+            "@id": "#peta-ding"
+          },
+          "scope": "GS1 Identification Standard sub-team"
+        }
+      ]
+    },
+    {
+      "@id": "#gpmd-smg",
+      "@type": "Organization",
+      "groupType": "SMG",
+      "name": "GSMP Global Product Master Data (GPMD)",
+      "alternateName": "Global Product Master Data (GPMD) SMG",
+      "url": "https://www.gs1.org/standards/development-work-groups#GMD",
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmpgmdsmg/"
+        },
+        {
+          "@type": "DigitalDocument",
+          "name": "Charter",
+          "url": "https://www.gs1.org/sites/gs1/files/docs/gsmp/smg-gpmd-gsmp_global_master_data_smg_charter.pdf"
+        }
+      ],
+      "status": "active",
+      "position": 2,
+      "liaisons": [
+        {
+          "@type": "Role",
+          "member": {
+            "@id": "#natalia-casas"
+          },
+          "scope": "incl. GDM team"
+        }
+      ]
+    },
+    {
+      "@id": "#pal-md-smg",
+      "@type": "Organization",
+      "groupType": "SMG",
+      "name": "GSMP Party Asset Location (PAL) Master Data",
+      "alternateName": "Party, Asset, Location (PAL) Master Data SMG",
+      "url": "https://www.gs1.org/standards/development-work-groups#Party",
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmppalmdsmg"
+        },
+        {
+          "@type": "DigitalDocument",
+          "name": "Charter",
+          "url": "https://www.gs1.org/sites/gs1/files/docs/gsmp/smg-pal-gsmp_party_asset_location_master_data_smg_charter-2025.pdf"
+        }
+      ],
+      "status": "active",
+      "position": 3,
+      "liaisons": [
+        {
+          "@type": "Role",
+          "member": {
+            "@id": "#mark-harrison"
+          }
+        }
+      ]
+    },
+    {
+      "@id": "#gpc-smg",
+      "@type": "Organization",
+      "groupType": "SMG",
+      "name": "GSMP Global Product Classification (GPC)",
+      "alternateName": "Global Product Classification (GPC) SMG",
+      "url": "https://www.gs1.org/standards/development-work-groups#GPC",
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmpgpcsmg"
+        },
+        {
+          "@type": "DigitalDocument",
+          "name": "Charter",
+          "url": "https://www.gs1.org/sites/gs1/files/docs/gsmp/smg-gpc-gsmp_gpc_smg_charter_2020.pdf"
+        }
+      ],
+      "status": "active",
+      "position": 4,
+      "liaisons": [
+        {
+          "@type": "Role",
+          "member": {
+            "@id": "#natalia-casas"
+          }
+        }
+      ]
+    },
+    {
+      "@id": "#ideas-smg",
+      "@type": "Organization",
+      "groupType": "SMG",
+      "name": "GSMP Images, Digital & Electronic Assets (IDEAs)",
+      "alternateName": "Images, Digital & Electronic Assets (IDEA) SMG",
+      "url": "https://www.gs1.org/standards/development-work-groups#IDEAs",
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmpideassmg"
+        },
+        {
+          "@type": "DigitalDocument",
+          "name": "Charter",
+          "url": "https://www.gs1.org/sites/gs1/files/docs/gsmp/smg-ideas-gsmp_images_digital_electronic_assets_smg_finalv2.pdf"
+        }
+      ],
+      "status": "active",
+      "position": 5,
+      "liaisons": [
+        {
+          "@type": "Role",
+          "member": {
+            "@id": "#steven-keddie"
+          },
+          "interim": true
+        },
+        {
+          "@type": "Role",
+          "member": {
+            "@id": "#elsa-braz"
+          },
+          "interim": true
+        }
+      ]
+    },
+    {
+      "@id": "#visibility-smg",
+      "@type": "Organization",
+      "groupType": "SMG",
+      "name": "GSMP Visibility",
+      "alternateName": "Visibility SMG",
+      "url": "https://www.gs1.org/standards/development-work-groups#TRACE_EVENT",
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmptessmg"
+        },
+        {
+          "@type": "DigitalDocument",
+          "name": "Charter",
+          "url": "https://www.gs1.org/sites/gs1/files/docs/gsmp/smg-visibility-gsmp_visibility_smg_charter_finalv2.pdf"
+        }
+      ],
+      "status": "active",
+      "position": 6,
+      "liaisons": [
+        {
+          "@type": "Role",
+          "member": {
+            "@id": "#elizabeth-waldorf"
+          }
+        }
+      ]
+    },
+    {
+      "@id": "#edi-smg",
+      "@type": "Organization",
+      "groupType": "SMG",
+      "name": "GSMP Electronic Data Interchange (EDI)",
+      "alternateName": "GS1 EDI SMG",
+      "url": "https://www.gs1.org/standards/development-work-groups#EDI",
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmpedismg"
+        },
+        {
+          "@type": "DigitalDocument",
+          "name": "Charter",
+          "url": "https://www.gs1.org/sites/gs1/files/docs/gsmp/smg-edi-gsmp_electronic_data_interchange_smg_charter_finalv3.pdf"
+        }
+      ],
+      "status": "active",
+      "position": 7,
+      "liaisons": [
+        {
+          "@type": "Role",
+          "member": {
+            "@id": "#tom-eric-schmidt"
+          }
+        }
+      ]
+    },
+    {
+      "@id": "#web-technology-smg",
+      "@type": "Organization",
+      "groupType": "SMG",
+      "name": "GSMP Web Technology",
+      "alternateName": "Web Technology SMG",
+      "url": "https://www.gs1.org/standards/development-work-groups#WebTech",
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmpwtsmg"
+        },
+        {
+          "@type": "DigitalDocument",
+          "name": "Charter",
+          "url": "https://www.gs1.org/sites/gs1/files/docs/gsmp/smg-web-technology-web-technology-smg-charter.pdf"
+        }
+      ],
+      "status": "active",
+      "position": 8,
+      "liaisons": [
+        {
+          "@type": "Role",
+          "member": {
+            "@id": "#mark-harrison"
+          }
+        },
+        {
+          "@type": "Role",
+          "member": {
+            "@id": "#terry-burton"
+          }
+        }
+      ]
+    },
+    {
+      "@id": "#digital-freight-interoperability-mswg",
+      "@type": "Organization",
+      "groupType": "MSWG",
+      "name": "GSMP Digital Freight Interoperability MSWG",
+      "alternateName": "Digital Freight Interoperability MSWG",
+      "url": "https://www.gs1.org/standards/development-work-groups#DFI",
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/mswg/gsmpdfimswg"
+        },
+        {
+          "@type": "DigitalDocument",
+          "name": "Charter",
+          "url": "https://www.gs1.org/sites/gs1/files/docs/gsmp/mswg-digital-freight-interoperability-digitalfreightinteroperability-mswg-charter.pdf"
+        }
+      ],
+      "status": "active",
+      "position": 9,
+      "liaisons": [
+        {
+          "@type": "Role",
+          "member": {
+            "@id": "#piergiorgio-licciardello"
+          }
+        }
+      ]
+    },
+    {
+      "@id": "#circularity-dpp-mswg",
+      "@type": "Organization",
+      "groupType": "MSWG",
+      "name": "GSMP GS1 Circularity - Digital Product Passport",
+      "alternateName": "Circularity/DPP MSWG",
+      "url": "https://www.gs1.org/standards/development-work-groups#DPP",
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/mswg/gsmpgs1cdppmswg"
+        },
+        {
+          "@type": "DigitalDocument",
+          "name": "Charter",
+          "url": "https://www.gs1.org/sites/gs1/files/docs/gsmp/mswg-circularity-dpp-gsmp-gs1-circularity-digital-product-passport-mswg-charter.pdf"
+        }
+      ],
+      "status": "active",
+      "position": 10,
+      "liaisons": [
+        {
+          "@type": "Role",
+          "member": {
+            "@id": "#eugen-sehorz"
+          },
+          "scope": "AIDC"
+        },
+        {
+          "@type": "Role",
+          "member": {
+            "@id": "#mark-harrison"
+          },
+          "scope": "RFID/NFC sub-team"
+        },
+        {
+          "@type": "Role",
+          "member": {
+            "@id": "#staffan-olsson"
+          },
+          "scope": "Data sharing"
+        }
+      ]
+    },
+    {
+      "@id": "#hc-gtin-allocation-rules-mswg",
+      "@type": "Organization",
+      "groupType": "MSWG",
+      "name": "GSMP HC GTIN Allocation Rules Updates MSWG",
+      "alternateName": "Healthcare GTIN Allocation Rules MSWG",
+      "url": "https://www.gs1.org/standards/development-work-groups#HCU",
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/mswg/gsmphcgtinarumswg"
+        },
+        {
+          "@type": "DigitalDocument",
+          "name": "Charter",
+          "url": "https://www.gs1.org/sites/gs1/files/docs/gsmp/mswg-hc-gtin-allocation-rules-2025_hc_gtin_ar_charter.pdf"
+        }
+      ],
+      "status": "active",
+      "position": 11,
+      "liaisons": [
+        {
+          "@type": "Role",
+          "member": {
+            "@id": "#shekhar-nambi"
+          }
+        }
+      ]
+    },
+    {
+      "@id": "#eudr-mswg",
+      "@type": "Organization",
+      "groupType": "MSWG",
+      "name": "GSMP Deforestation - European Union Deforestation Regulation MSWG",
+      "alternateName": "European Union Deforestation Regulation (EUDR) MSWG",
+      "url": "https://www.gs1.org/standards/development-work-groups#DEUDR",
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/mswg/gsmpdeudrmswg"
+        },
+        {
+          "@type": "DigitalDocument",
+          "name": "Charter",
+          "url": "https://www.gs1.org/sites/gs1/files/docs/gsmp/mswg-deforestation-eudr-deud-regulation-mswg-charter.pdf"
+        }
+      ],
+      "status": "active",
+      "position": 12,
+      "liaisons": [
+        {
+          "@type": "Role",
+          "member": {
+            "@id": "#ralph-troeger"
+          }
+        }
+      ]
+    }
+  ]
+}

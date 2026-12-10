@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import * as E from '../js/editing.js';
 import { validateDataset } from '../js/validate.js';
 
-const seedText = fs.readFileSync(new URL('../data/liaisons.jsonld', import.meta.url), 'utf8');
+const seedText = fs.readFileSync(new URL('./fixtures/liaisons.jsonld', import.meta.url), 'utf8');
 const schema = JSON.parse(fs.readFileSync(new URL('../data/liaisons.schema.json', import.meta.url), 'utf8'));
 const seed = JSON.parse(seedText);
 const fresh = () => E.clone(seed);

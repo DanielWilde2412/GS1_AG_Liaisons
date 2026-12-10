@@ -9,11 +9,11 @@ import { createServer } from '../dev-server.mjs';
 import { createGitHub, ConflictError, decodeBase64Utf8, encodeBase64Utf8 } from '../js/github.js';
 import * as E from '../js/editing.js';
 
-const seedText = fs.readFileSync(new URL('../data/liaisons.jsonld', import.meta.url), 'utf8');
+const seedText = fs.readFileSync(new URL('./fixtures/liaisons.jsonld', import.meta.url), 'utf8');
 let server, origin;
 
 before(async () => {
-  server = createServer();
+  server = createServer({ seedText });
   await new Promise(r => server.listen(0, r));
   origin = `http://localhost:${server.address().port}`;
 });

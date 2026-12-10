@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { validateDataset, checkSchema } from '../js/validate.js';
 
 const read = p => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
-const seed = read('../data/liaisons.jsonld');
+const seed = read('./fixtures/liaisons.jsonld');
 const schema = read('../data/liaisons.schema.json');
 
 function broken(mutate) {

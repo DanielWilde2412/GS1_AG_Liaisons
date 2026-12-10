@@ -9,7 +9,7 @@ import {
 } from '../js/dataset.js';
 
 const read = p => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
-const seed = read('../data/liaisons.jsonld');
+const seed = read('./fixtures/liaisons.jsonld');
 const context = read('../data/context.jsonld');
 const { groups } = indexDataset(seed);
 const labels = list => list.map(g => g.label);

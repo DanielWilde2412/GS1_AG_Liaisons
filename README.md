@@ -149,7 +149,7 @@ node --test "tests/*.test.js"
 - ids and positions are unique
 - no one is listed twice in the same group with the same scope
 
-It also warns about a person who covers no group, or an active group with no liaison. Both checks run in GitHub Actions (`.github/workflows/validate.yml`) on every push and pull request. The editor uses the same `js/validate.js` before each save.
+It also warns about a person who covers no group, or an active group with no liaison. The tests use a fixed copy of the data, `tests/fixtures/liaisons.jsonld`, so co-chairs' edits never make them fail; only `check-data.js` looks at the live file. Both checks run in GitHub Actions (`.github/workflows/validate.yml`) on every push and pull request. The editor uses the same `js/validate.js` before each save.
 
 `static-security-gate.yml` is the standard GS1 tool security gate.
 
