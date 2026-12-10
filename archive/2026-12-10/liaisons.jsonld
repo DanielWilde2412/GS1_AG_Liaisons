@@ -81,6 +81,18 @@
       "name": "GSMP Identification and Automatic Identification & Data Capture (ID AIDC)",
       "alternateName": "Identification/Automatic Identification Data Capture (ID/AIDC) SMG",
       "url": "https://www.gs1.org/standards/development-work-groups#ID",
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmpidsmg"
+        },
+        {
+          "@type": "DigitalDocument",
+          "name": "Charter",
+          "url": "https://www.gs1.org/sites/gs1/files/docs/gsmp/smg-id-aidc-gsmp_identification_smg_charter-2023-10.pdf"
+        }
+      ],
       "status": "active",
       "position": 1,
       "liaisons": [
@@ -105,8 +117,13 @@
       "groupType": "SMG",
       "name": "GSMP Global Product Master Data (GPMD)",
       "alternateName": "Global Product Master Data (GPMD) SMG",
-      "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmpgmdsmg/",
+      "url": "https://www.gs1.org/standards/development-work-groups#GMD",
       "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmpgmdsmg/"
+        },
         {
           "@type": "DigitalDocument",
           "name": "Charter",
@@ -131,8 +148,13 @@
       "groupType": "SMG",
       "name": "GSMP Party Asset Location (PAL) Master Data",
       "alternateName": "Party, Asset, Location (PAL) Master Data SMG",
-      "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmppalmdsmg",
+      "url": "https://www.gs1.org/standards/development-work-groups#Party",
       "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmppalmdsmg"
+        },
         {
           "@type": "DigitalDocument",
           "name": "Charter",
@@ -156,8 +178,13 @@
       "groupType": "SMG",
       "name": "GSMP Global Product Classification (GPC)",
       "alternateName": "Global Product Classification (GPC) SMG",
-      "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmpgpcsmg",
+      "url": "https://www.gs1.org/standards/development-work-groups#GPC",
       "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmpgpcsmg"
+        },
         {
           "@type": "DigitalDocument",
           "name": "Charter",
@@ -181,8 +208,13 @@
       "groupType": "SMG",
       "name": "GSMP Images, Digital & Electronic Assets (IDEAs)",
       "alternateName": "Images, Digital & Electronic Assets (IDEA) SMG",
-      "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmpideassmg",
+      "url": "https://www.gs1.org/standards/development-work-groups#IDEAs",
       "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmpideassmg"
+        },
         {
           "@type": "DigitalDocument",
           "name": "Charter",
@@ -214,8 +246,13 @@
       "groupType": "SMG",
       "name": "GSMP Visibility",
       "alternateName": "Visibility SMG",
-      "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmptessmg",
+      "url": "https://www.gs1.org/standards/development-work-groups#TRACE_EVENT",
       "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmptessmg"
+        },
         {
           "@type": "DigitalDocument",
           "name": "Charter",
@@ -239,8 +276,13 @@
       "groupType": "SMG",
       "name": "GSMP Electronic Data Interchange (EDI)",
       "alternateName": "GS1 EDI SMG",
-      "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmpedismg",
+      "url": "https://www.gs1.org/standards/development-work-groups#EDI",
       "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmpedismg"
+        },
         {
           "@type": "DigitalDocument",
           "name": "Charter",
@@ -264,8 +306,13 @@
       "groupType": "SMG",
       "name": "GSMP Web Technology",
       "alternateName": "Web Technology SMG",
-      "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmpwtsmg",
+      "url": "https://www.gs1.org/standards/development-work-groups#WebTech",
       "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/smg/gsmpwtsmg"
+        },
         {
           "@type": "DigitalDocument",
           "name": "Charter",
@@ -295,8 +342,13 @@
       "groupType": "MSWG",
       "name": "GSMP Digital Freight Interoperability MSWG",
       "alternateName": "Digital Freight Interoperability MSWG",
-      "url": "https://xchange.gs1.org/cr/gsmp/mswg/gsmpdfimswg",
+      "url": "https://www.gs1.org/standards/development-work-groups#DFI",
       "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/mswg/gsmpdfimswg"
+        },
         {
           "@type": "DigitalDocument",
           "name": "Charter",
@@ -320,8 +372,13 @@
       "groupType": "MSWG",
       "name": "GSMP GS1 Circularity - Digital Product Passport",
       "alternateName": "Circularity/DPP MSWG",
-      "url": "https://xchange.gs1.org/cr/gsmp/mswg/gsmpgs1cdppmswg",
+      "url": "https://www.gs1.org/standards/development-work-groups#DPP",
       "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/mswg/gsmpgs1cdppmswg"
+        },
         {
           "@type": "DigitalDocument",
           "name": "Charter",
@@ -360,8 +417,13 @@
       "groupType": "MSWG",
       "name": "GSMP HC GTIN Allocation Rules Updates MSWG",
       "alternateName": "Healthcare GTIN Allocation Rules MSWG",
-      "url": "https://xchange.gs1.org/cr/gsmp/mswg/gsmphcgtinarumswg",
+      "url": "https://www.gs1.org/standards/development-work-groups#HCU",
       "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/mswg/gsmphcgtinarumswg"
+        },
         {
           "@type": "DigitalDocument",
           "name": "Charter",
@@ -385,8 +447,13 @@
       "groupType": "MSWG",
       "name": "GSMP Deforestation - European Union Deforestation Regulation MSWG",
       "alternateName": "European Union Deforestation Regulation (EUDR) MSWG",
-      "url": "https://xchange.gs1.org/cr/gsmp/mswg/gsmpdeudrmswg",
+      "url": "https://www.gs1.org/standards/development-work-groups#DEUDR",
       "subjectOf": [
+        {
+          "@type": "WebPage",
+          "name": "Community Room",
+          "url": "https://xchange.gs1.org/cr/gsmp/mswg/gsmpdeudrmswg"
+        },
         {
           "@type": "DigitalDocument",
           "name": "Charter",
