@@ -1,0 +1,33 @@
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "ag": "https://ref.gs1.org/architecture/gsmp-liaisons/terms#",
+    "people": {
+      "@id": "ag:person",
+      "@container": "@set"
+    },
+    "workGroups": {
+      "@id": "ag:workGroup",
+      "@container": "@list"
+    },
+    "liaisons": {
+      "@id": "ag:liaison",
+      "@container": "@list"
+    },
+    "groupType": "ag:groupType",
+    "scope": "ag:scope",
+    "interim": {
+      "@id": "ag:interim",
+      "@type": "http://www.w3.org/2001/XMLSchema#boolean"
+    },
+    "status": "ag:status",
+    "url": {
+      "@id": "url",
+      "@type": "@id"
+    },
+    "dateModified": {
+      "@id": "dateModified",
+      "@type": "http://www.w3.org/2001/XMLSchema#date"
+    }
+  }
+}
